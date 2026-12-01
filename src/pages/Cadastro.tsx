@@ -1,3 +1,4 @@
+import logoSimbolo from "@/assets/logo-simbolo.png.asset.json";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -164,9 +165,7 @@ const Cadastro = () => {
 
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">N</span>
-            </div>
+            <img src={logoSimbolo.url} alt="ComaFacil" className="w-10 h-10 object-contain" />
             <span className="font-display font-bold text-xl text-foreground">ComaFacil</span>
           </div>
 

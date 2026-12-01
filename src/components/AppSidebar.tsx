@@ -1,3 +1,4 @@
+import logoSimbolo from "@/assets/logo-simbolo.png.asset.json";
 import { Home, CalendarDays, ChefHat, MessageCircle, Settings, LogOut, Leaf, Dumbbell, TrendingUp, UtensilsCrossed, Star, Trophy, Lock, ShieldCheck, Heart, Wand2, Sparkles } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useNavigate } from "react-router-dom";
@@ -53,7 +54,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2">
-          <Leaf className="h-6 w-6 text-primary" />
+          <img src={logoSimbolo.url} alt="ComaFacil" className="h-7 w-7 object-contain" />
           <span className="text-lg font-bold text-primary">ComaFacil</span>
         </div>
       </SidebarHeader>
