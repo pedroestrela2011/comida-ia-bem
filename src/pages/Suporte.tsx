@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { z } from "zod";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, Send } from "lucide-react";
 import LegalPage from "@/components/legal/LegalPage";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/data/contact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,6 +72,19 @@ const Suporte = () => {
       updatedAt="11 de outubro de 2026"
       intro="Precisa de ajuda ou quer tirar uma dúvida? Envie sua mensagem pelo formulário abaixo e nossa equipe responderá o mais breve possível."
     >
+      <div className="rounded-2xl border border-border bg-card p-6 flex items-start gap-4">
+        <div className="shrink-0 w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+          <Mail size={20} />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <h2 className="font-display text-lg font-bold text-foreground">Atendimento por e-mail</h2>
+          <p className="text-sm text-muted-foreground">Se preferir, escreva diretamente para nossa equipe:</p>
+          <a href={SUPPORT_MAILTO} className="inline-block break-all text-primary font-medium underline underline-offset-4">
+            {SUPPORT_EMAIL}
+          </a>
+        </div>
+      </div>
+
       {sent ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center space-y-3">
           <CheckCircle2 className="mx-auto text-primary" size={40} />

@@ -10,6 +10,7 @@ import { StepObjetivos, ObjetivosData } from "@/components/onboarding/StepObjeti
 import { StepSaude, SaudeData } from "@/components/onboarding/StepSaude";
 import { calcIMC } from "@/lib/health";
 import { supabase } from "@/integrations/supabase/client";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/data/contact";
 
 const GUARDIAN_DECLARATION = "Sou responsável legal por este adolescente e autorizo o tratamento dos seus dados pessoais e de saúde pelo Coma Fácil, conforme explicado na Política de Privacidade.";
 
@@ -251,8 +252,8 @@ const OnboardingSaude = () => {
               <Link to="/privacidade" className="text-primary underline">Política de Privacidade</Link>.
               {" "}Para exercer seus direitos, incluindo solicitar revogação de consentimento quando
               essa for a base legal, escreva para{" "}
-              <a href="mailto:privacidade@comafacil.com.br" className="text-primary underline">
-                privacidade@comafacil.com.br
+              <a href={SUPPORT_MAILTO} className="text-primary underline break-all">
+                {SUPPORT_EMAIL}
               </a>.
               {" "}O Coma Fácil não substitui nutricionista ou médico —{" "}
               <Link to="/aviso-medico" className="text-primary underline">leia o aviso de saúde</Link>.

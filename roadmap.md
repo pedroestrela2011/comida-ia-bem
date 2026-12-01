@@ -11,3 +11,6 @@
 - [x] Deixar a lista de compras interativa.
 - [x] Remover exigências de composição e medidor de força das telas de senha, preservando proteções essenciais.
 - [x] Verificar cadastro real com seis letras, sem números, símbolos ou maiúsculas: aprovado e encaminhado ao onboarding.
+- [x] Exibir comafacil.suporte@gmail.com no suporte, rodapé e contatos legais.
+- [x] Testar o envio e o armazenamento de uma mensagem de suporte, removendo apenas o registro de teste.
+- [x] Confirmar que avisos automáticos ao Gmail dependem da configuração e verificação do domínio de envio.

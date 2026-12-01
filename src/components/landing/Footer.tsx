@@ -1,6 +1,7 @@
 import logoSimbolo from "@/assets/logo-simbolo.png.asset.json";
 import { Link } from "react-router-dom";
 import { Instagram, Facebook, Twitter, Mail } from "lucide-react";
+import { SUPPORT_MAILTO } from "@/data/contact";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -28,7 +29,7 @@ const Footer = () => {
     { icon: Instagram, href: "#", label: "Instagram" },
     { icon: Facebook, href: "#", label: "Facebook" },
     { icon: Twitter, href: "#", label: "Twitter" },
-    { icon: Mail, href: "#", label: "Email" },
+    { icon: Mail, href: SUPPORT_MAILTO, label: "Enviar e-mail para o suporte" },
   ];
 
   return (

@@ -1,10 +1,11 @@
 import LegalPage, { LegalSection } from "@/components/legal/LegalPage";
 import { Link } from "react-router-dom";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/data/contact";
 
 const Privacidade = () => (
   <LegalPage
     title="Política de Privacidade"
-    updatedAt="23 de novembro de 2026"
+    updatedAt="1 de dezembro de 2026"
     intro="Esta Política explica como o ComaFacil coleta, utiliza, armazena, compartilha e protege dados pessoais durante o uso da plataforma, em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 - LGPD) e demais normas aplicáveis."
   >
     <LegalSection title="1. Quem trata seus dados">
@@ -13,8 +14,8 @@ const Privacidade = () => (
         para operar a plataforma. Para dúvidas, solicitações ou exercício dos seus direitos de
         privacidade, entre em contato pelo endereço:
         {" "}
-        <a href="mailto:privacidade@comafacil.com.br" className="text-primary underline">
-          privacidade@comafacil.com.br
+        <a href={SUPPORT_MAILTO} className="text-primary underline break-all">
+          {SUPPORT_EMAIL}
         </a>
         .
       </p>
@@ -230,8 +231,8 @@ const Privacidade = () => (
       <p>
         Para exercer seus direitos, envie uma solicitação para
         {" "}
-        <a href="mailto:privacidade@comafacil.com.br" className="text-primary underline">
-          privacidade@comafacil.com.br
+        <a href={SUPPORT_MAILTO} className="text-primary underline break-all">
+          {SUPPORT_EMAIL}
         </a>
         . Poderemos solicitar informações estritamente necessárias para confirmar a identidade do
         solicitante e proteger os dados contra acesso indevido. As solicitações serão tratadas nos

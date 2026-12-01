@@ -1,10 +1,11 @@
 import LegalPage, { LegalSection } from "@/components/legal/LegalPage";
 import { Link } from "react-router-dom";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/data/contact";
 
 const Termos = () => (
   <LegalPage
     title="Termos de Uso"
-    updatedAt="18 de novembro de 2026"
+    updatedAt="1 de dezembro de 2026"
     intro="Estes Termos de Uso regulam o acesso e a utilização da plataforma ComaFacil. Ao criar uma conta ou utilizar qualquer recurso do serviço, você declara ter lido, compreendido e aceito as condições abaixo."
   >
     <LegalSection title="1. Quem somos">
@@ -15,8 +16,8 @@ const Termos = () => (
       </p>
       <p>
         Contato oficial para dúvidas, solicitações e suporte:{" "}
-        <a href="mailto:contato@comafacil.com.br" className="text-primary underline">
-          contato@comafacil.com.br
+        <a href={SUPPORT_MAILTO} className="text-primary underline break-all">
+          {SUPPORT_EMAIL}
         </a>
         .
       </p>
