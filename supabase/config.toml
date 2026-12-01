@@ -1,32 +1,25 @@
 project_id = "zzsibjquwzcrsbdbqwog"
 
-[functions.ai-assistant]
-verify_jwt = false
-
-[functions.check-subscription]
-verify_jwt = false
-
-[functions.admin-roles]
-verify_jwt = false
-
-[functions.send-recipe]
-verify_jwt = false
-
-[functions.adaptar-dieta]
-verify_jwt = false
-
-[functions.premium-assistant]
-verify_jwt = false
-
-
-[functions.guardian-checkout]
-verify_jwt = false
-
-[functions.stripe-webhook]
-verify_jwt = false
-
-[functions.create-health-data-consent-request]
-verify_jwt = true
-
-[functions.accept-health-data-consent]
-verify_jwt = true
+[functions]
+  [functions.accept-health-data-consent]
+    verify_jwt = true
+  [functions.adaptar-dieta]
+    verify_jwt = false
+  [functions.admin-roles]
+    verify_jwt = false
+  [functions.ai-assistant]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.check-subscription]
+    verify_jwt = false
+  [functions.create-health-data-consent-request]
+    verify_jwt = true
+  [functions.guardian-checkout]
+    verify_jwt = false
+  [functions.premium-assistant]
+    verify_jwt = false
+  [functions.send-recipe]
+    verify_jwt = false
+  [functions.stripe-webhook]
+    verify_jwt = false
