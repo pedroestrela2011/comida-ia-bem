@@ -14,3 +14,5 @@
 - [x] Exibir comafacil.suporte@gmail.com no suporte, rodapé e contatos legais.
 - [x] Testar o envio e o armazenamento de uma mensagem de suporte, removendo apenas o registro de teste.
 - [x] Confirmar que avisos automáticos ao Gmail dependem da configuração e verificação do domínio de envio.
+- [x] Painel do menu mobile com Como Funciona, Benefícios, Suporte e Termos de Serviço; Suporte e Termos também no cabeçalho desktop.
+- [ ] Informar o número de WhatsApp do suporte (aguardando o usuário).

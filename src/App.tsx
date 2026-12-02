@@ -17,6 +17,7 @@ import CheckoutSucesso from "./pages/CheckoutSucesso";
 import Planos from "./pages/Planos";
 import Termos from "./pages/Termos";
 import Suporte from "./pages/Suporte";
+import TermosServico from "./pages/TermosServico";
 import Privacidade from "./pages/Privacidade";
 import AvisoMedico from "./pages/AvisoMedico";
 import NotFound from "./pages/NotFound";
@@ -72,6 +73,7 @@ const App = () => (
           <Route path="/checkout/sucesso" element={<CheckoutSucesso />} />
           <Route path="/termos" element={<Termos />} />
           <Route path="/suporte" element={<Suporte />} />
+          <Route path="/termos-de-servico" element={<TermosServico />} />
           <Route path="/privacidade" element={<Privacidade />} />
           <Route path="/aviso-medico" element={<AvisoMedico />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
