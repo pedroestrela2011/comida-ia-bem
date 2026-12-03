@@ -1,3 +1,4 @@
+import { CookingModeButton } from "@/components/dashboard/CookingMode";
 import { useState, useRef, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -555,7 +556,7 @@ export default function AnalisadorPrato() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-foreground mb-2 text-sm">Modo de preparo</h3>
+                  <div className="flex items-center justify-between gap-2 mb-2"><h3 className="font-semibold text-foreground text-sm">Modo de preparo</h3><CookingModeButton steps={analise.receita.modo_preparo ?? []} title={analise.nome_prato} ingredientes={analise.receita.ingredientes} /></div>
                   <ol className="space-y-3">
                     {analise.receita.modo_preparo.map((step, i) => (
                       <li key={i} className="text-sm flex gap-3 text-foreground">

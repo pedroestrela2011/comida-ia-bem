@@ -1,3 +1,4 @@
+import { CookingModeButton } from "@/components/dashboard/CookingMode";
 import { useMemo, useState } from "react";
 import { Star, Search, Trash2, Clock, Users, Flame, ChefHat, ArrowLeft, BookOpen, Lightbulb, Wheat, Droplets, Salad, Dumbbell } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -78,7 +79,7 @@ function RecipeFull({ rec, onBack, onRemove }: { rec: FavoriteRecord; onBack: ()
 
           {steps.length > 0 && (
             <div>
-              <h3 className="font-semibold mb-2 text-sm">Modo de Preparo</h3>
+              <div className="flex items-center justify-between gap-2 mb-2"><h3 className="font-semibold text-sm">Modo de Preparo</h3><CookingModeButton steps={steps} title={d.nome} ingredientes={d.ingredientes} /></div>
               <ol className="space-y-2">
                 {steps.map((s, i) => (
                   <li key={i} className="text-sm flex gap-3">

@@ -1,3 +1,4 @@
+import { CookingModeButton } from "@/components/dashboard/CookingMode";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHealthProfile } from "@/hooks/useHealthProfile";
 import { HealthProfileSummary } from "@/components/dashboard/HealthProfileSummary";
@@ -788,7 +789,7 @@ function AdaptedResultView({ result, onSalvar, saving, scoreColor, onEditar, onC
                     )}
                     {rec.modo_preparo && rec.modo_preparo.length > 0 && (
                       <div>
-                        <p className="font-medium text-xs">Modo de preparo</p>
+                        <div className="flex items-center justify-between gap-2"><p className="font-medium text-xs">Modo de preparo</p><CookingModeButton steps={rec.modo_preparo} title={rec.nome} ingredientes={rec.ingredientes} /></div>
                         <ol className="text-xs text-muted-foreground list-decimal pl-4 space-y-0.5">{rec.modo_preparo.map((x, j) => <li key={j}>{x}</li>)}</ol>
                       </div>
                     )}

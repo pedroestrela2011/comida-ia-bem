@@ -1,3 +1,4 @@
+import { CookingModeButton } from "@/components/dashboard/CookingMode";
 import { useState, useEffect } from "react";
 import { Dumbbell, Loader2, Sparkles, Clock, Flame, Wheat, Droplets, Salad, BarChart3, Lightbulb, BookOpen, ArrowLeft, Trash2, ShoppingCart, Zap, Shield, Pill } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -163,7 +164,7 @@ function RefeicaoEsporteDetail({ refeicao, label }: { refeicao: Refeicao; label:
 
           {steps.length > 0 && (
             <div>
-              <h4 className="text-sm font-semibold mb-1.5">Modo de Preparo</h4>
+              <div className="flex items-center justify-between gap-2 mb-1.5"><h4 className="text-sm font-semibold">Modo de Preparo</h4><CookingModeButton steps={steps} title={refeicao.nome} ingredientes={refeicao.ingredientes} /></div>
               <ol className="space-y-2">
                 {steps.map((step, i) => (
                   <li key={i} className="text-xs flex gap-2">
