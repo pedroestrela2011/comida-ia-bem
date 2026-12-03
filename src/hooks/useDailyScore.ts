@@ -97,66 +97,10 @@ export function useDailyScore() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return false;
 
-    // Upsert action (unique per user/type/day)
-    const { error: actionError } = await supabase
-      .from("daily_actions")
-      .upsert(
-        [{ user_id: user.id, action_type: actionType, action_date: today, points, metadata }] as any,
-        { onConflict: "user_id,action_type,action_date" }
-      );
-
-    if (actionError) return false;
-
-    // Recalculate today's score from all actions
-    const { data: actions } = await supabase
-      .from("daily_actions")
-      .select("action_type, points")
-      .eq("user_id", user.id)
-      .eq("action_date", today);
-
-    const pointsMap: Record<string, number> = {};
-    (actions || []).forEach((a: { action_type: string; points: number }) => {
-      pointsMap[a.action_type] = a.points;
-    });
-
-    const cardapio = pointsMap["cardapio"] || 0;
-    const progresso = pointsMap["progresso"] || 0;
-    const analisador = pointsMap["analisador"] || 0;
-    const exercicio = pointsMap["exercicio"] || 0;
-
-    // Consistency: check if yesterday had >= 60 points
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const { data: yesterdayScore } = await supabase
-      .from("daily_scores")
-      .select("streak, total_score")
-      .eq("user_id", user.id)
-      .eq("score_date", yesterday.toISOString().split("T")[0])
-      .maybeSingle();
-
-    const prevStreak = yesterdayScore?.streak || 0;
-    const subtotal = cardapio + progresso + analisador + exercicio;
-    const consistencia = prevStreak > 0 ? 10 : 0;
-    const totalScore = Math.min(subtotal + consistencia, 100);
-    const newStreak = totalScore >= 60 ? prevStreak + 1 : 0;
-
-    await supabase
-      .from("daily_scores")
-      .upsert(
-        [{
-          user_id: user.id,
-          score_date: today,
-          total_score: totalScore,
-          cardapio_points: cardapio,
-          progresso_points: progresso,
-          analisador_points: analisador,
-          exercicio_points: exercicio,
-          consistencia_points: consistencia,
-          streak: newStreak,
-          updated_at: new Date().toISOString(),
-        }] as any,
-        { onConflict: "user_id,score_date" }
-      );
+    // Points and score are computed server-side; the client only names the action.
+    void points;
+    const { error } = await supabase.rpc("register_daily_action", { p_action: actionType, p_metadata: metadata as any });
+    if (error) return false;
 
     await fetchScore();
     return true;

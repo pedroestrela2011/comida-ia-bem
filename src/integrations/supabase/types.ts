@@ -932,6 +932,10 @@ export type Database = {
           guardian_relationship: string
         }[]
       }
+      register_daily_action: {
+        Args: { p_action: string; p_metadata?: Json }
+        Returns: undefined
+      }
       revoke_guardian_health_data_consent: {
         Args: { p_consent_id: string }
         Returns: undefined

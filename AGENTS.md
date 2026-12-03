@@ -5,3 +5,6 @@
 - Keep local password validation and auth-error explanations in one shared module used by every create/reset/change-password form; let hosted authentication enforce its essential protections without presenting composition as mandatory.
 - Export adapted-diet shopping PDFs from the displayed shopping list and its original checkbox keys, scaling by the selected portion multiplier and preserving missing quantities explicitly, so downloads match the screen without inventing nutrition data.
 - Enforce the monthly menu-creation limit server-side in the menu-generation function, recording a creation only after a valid menu is produced, so create and recreate share one counter and failures never consume it.
+
+- Daily actions/scores are written only via the register_daily_action RPC with server-fixed points, so clients cannot inflate scores or streaks.
+- AI functions forward client chat history only as quoted user-role context (_shared/conversation.ts), never as assistant turns, to prevent spoofed model replies.

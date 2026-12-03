@@ -1,3 +1,4 @@
+import { buildSafeConversation } from "../_shared/conversation.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hasPaidPlanAccess } from "../_shared/plan-access.ts";
@@ -63,7 +64,7 @@ serve(async (req) => {
 
     const body = await req.json();
     const mode: string = body.mode || "chat";
-    const messages = sanitizeMessages(body.messages);
+    const messages = buildSafeConversation(body.messages, 50, 12000);
     const weekStart: string = /^\d{4}-\d{2}-\d{2}$/.test(body.week_start || "")
       ? body.week_start
       : new Date().toISOString().slice(0, 10);

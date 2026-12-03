@@ -50,6 +50,13 @@
       "when": 1795455572325,
       "tag": "0006_secure_plans_admin_and_gamification",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796308655494,
+      "tag": "0007_secure_daily_score_and_consent_check",
+      "breakpoints": true
     }
   ]
 }
