@@ -685,6 +685,28 @@ export type Database = {
         }
         Relationships: []
       }
+      recipe_question_usage: {
+        Row: {
+          count: number
+          recipe_key: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          recipe_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          recipe_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shared_recipes: {
         Row: {
           created_at: string
