@@ -35,7 +35,7 @@ export function RecipeHelpButton({ recipe, className = "" }: { recipe: HelpRecip
 }
 
 function Panel({ recipe, onClose }: { recipe: HelpRecipe; onClose: () => void }) {
-  const key = JSON.stringify([recipe.nome, recipe.ingredientes, recipe.modo_preparo]);
+  const key = JSON.stringify([recipe.nome, recipe.modo_preparo]);
   const [messages, setMessages] = useState<Msg[]>(() => store.get(key) ?? []);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

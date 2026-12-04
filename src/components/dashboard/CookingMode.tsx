@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChefHat, ChevronLeft, ChevronRight, ListChecks, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RecipeHelpButton } from "@/components/dashboard/RecipeHelpChat";
 
 interface Props {
   steps: string[];
@@ -16,12 +17,13 @@ export function CookingModeButton({ steps, title, size = "sm", ingredientes, por
   const [open, setOpen] = useState(false);
   if (!steps?.length) return null;
   return (
-    <>
+    <span className="inline-flex items-center gap-1.5">
+      <RecipeHelpButton recipe={{ nome: title, ingredientes, modo_preparo: steps, porcoes: porcoesLabel }} className={size === "sm" ? "h-7 w-7" : ""} />
       <Button type="button" variant="outline" size="sm" className={size === "sm" ? "h-7 px-2 text-xs gap-1" : "gap-1.5"} onClick={() => setOpen(true)}>
         <ChefHat className="h-3.5 w-3.5" /> Modo cozinha
       </Button>
       {open && <CookingModeScreen steps={steps} title={title} ingredientes={ingredientes} porcoesLabel={porcoesLabel} onClose={() => setOpen(false)} />}
-    </>
+    </span>
   );
 }
 
@@ -65,6 +67,7 @@ function CookingModeScreen({ steps, title, ingredientes, porcoesLabel, onClose }
           <span className="font-semibold truncate">{title || "Modo cozinha"}</span>
         </div>
         <div className="flex items-center gap-2">
+          <RecipeHelpButton recipe={{ nome: title, ingredientes, modo_preparo: steps, porcoes: porcoesLabel }} />
           {!!ingredientes?.length && (
             <Button variant="outline" size="sm" onClick={() => setShowIng(true)} className="gap-1.5" aria-expanded={showIng}>
               <ListChecks className="h-4 w-4" /> Ingredientes

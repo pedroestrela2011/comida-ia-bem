@@ -40,7 +40,7 @@ serve(async (req) => {
       porcoes: str(String(r.porcoes ?? ""), 40),
     };
     if (!recipe.nome && !recipe.modo_preparo.length) return json({ error: "Receita inválida." }, 400);
-    const key = await sha(JSON.stringify([recipe.nome, recipe.ingredientes, recipe.modo_preparo]));
+    const key = await sha(JSON.stringify([recipe.nome, recipe.modo_preparo]));
 
     const { data: row } = await service.from("recipe_question_usage").select("count").eq("user_id", userId).eq("recipe_key", key).maybeSingle();
     const used = row?.count ?? 0;

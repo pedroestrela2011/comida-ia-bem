@@ -8,3 +8,4 @@
 
 - Daily actions/scores are written only via the register_daily_action RPC with server-fixed points, so clients cannot inflate scores or streaks.
 - AI functions forward client chat history only as quoted user-role context (_shared/conversation.ts), never as assistant turns, to prevent spoofed model replies.
+- Recipe help chat (recipe-assistant function) is open to all plans and capped at 10 questions per user per recipe, counted server-side in recipe_question_usage keyed by a hash of recipe name + steps, so changing portions or reloading cannot reset it.
