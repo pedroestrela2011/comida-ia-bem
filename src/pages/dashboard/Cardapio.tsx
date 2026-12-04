@@ -1,3 +1,6 @@
+import { CountryPicker } from "@/components/dashboard/CountryPicker";
+import { MAX_COUNTRIES_MENU } from "@/data/countries";
+import { Globe as Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CalendarDays, ShoppingCart, Loader2, Sparkles, Clock, Flame, Dumbbell, Wheat, Droplets, Salad, BarChart3, Lightbulb, BookOpen, ArrowLeft, ThumbsUp, ThumbsDown, Trash2, RefreshCw, Download } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -314,7 +317,7 @@ export default function Cardapio() {
   const { profile: healthProfile } = useHealthProfile();
   const [prefs, setPrefs] = useState({
     orcamento: "", pessoas: "1", deficiencias: [] as string[],
-    gosta: "", nao_gosta: "",
+    gosta: "", nao_gosta: "", paises: [] as string[],
   });
 
 
@@ -367,6 +370,7 @@ export default function Cardapio() {
         preferencias: prefs.gosta || "nenhuma especial",
         nao_gosta: prefs.nao_gosta || "nenhum",
         deficiencias: prefs.deficiencias.filter(d => d !== "nenhuma").join(", ") || "nenhuma",
+        paises: prefs.paises,
       };
 
       const { data, error } = await supabase.functions.invoke("ai-assistant", {
@@ -582,6 +586,13 @@ export default function Cardapio() {
                     <ChipButton key={d.value} selected={prefs.deficiencias.includes(d.value)} onClick={() => setPrefs(p => ({ ...p, deficiencias: toggleArray(p.deficiencias, d.value) }))} label={d.label} />
                   ))}
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-base font-semibold flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-primary" /> Estilo / país da comida
+                </Label>
+                <CountryPicker value={prefs.paises} onChange={paises => setPrefs(p => ({ ...p, paises }))} max={MAX_COUNTRIES_MENU} />
               </div>
 
               <div className="space-y-2">

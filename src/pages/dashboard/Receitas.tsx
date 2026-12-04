@@ -1,3 +1,4 @@
+import { CountryPicker } from "@/components/dashboard/CountryPicker";
 import { useState, useEffect } from "react";
 import { ChefHat, Loader2, Sparkles, Clock, Users, BookOpen, Flame, Dumbbell, Wheat, Droplets, Salad, BarChart3, Lightbulb, ArrowLeft, Download } from "lucide-react";
 import { CookingModeButton } from "@/components/dashboard/CookingMode";
@@ -126,6 +127,7 @@ function ReceitaDetail({ receita, onDownload }: { receita: Receita; onDownload: 
 export default function Receitas() {
   const [loading, setLoading] = useState(false);
   const [ingredients, setIngredients] = useState("");
+  const [pais, setPais] = useState<string[]>([]);
   const [receita, setReceita] = useState<Receita | null>(null);
   const [saved, setSaved] = useState<Receita[]>([]);
   const [activeTab, setActiveTab] = useState("criar");
@@ -150,7 +152,7 @@ export default function Receitas() {
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("ai-assistant", {
-        body: { type: "receita", ingredients },
+        body: { type: "receita", ingredients, preferences: { paises: pais } },
       });
       if (error) throw error;
       const content = data.content || "";
@@ -207,6 +209,10 @@ export default function Receitas() {
               onChange={e => setIngredients(e.target.value)}
               rows={3}
             />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold">Estilo / país da receita</p>
+              <CountryPicker value={pais} onChange={setPais} max={1} />
+            </div>
             <Button onClick={gerarReceita} disabled={loading}>
               {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando receita...</> : <><Sparkles className="mr-2 h-4 w-4" /> Criar Receita</>}
             </Button>

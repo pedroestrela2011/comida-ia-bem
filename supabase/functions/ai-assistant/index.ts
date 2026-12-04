@@ -31,6 +31,13 @@ function sanitizeTextMessages(value: unknown): Array<{ role: "user" | "assistant
     .map((message) => ({ role: message.role, content: message.content.slice(0, 12000) }));
 }
 
+function culinaryLine(v: unknown, max: number, what: string): string {
+  if (!Array.isArray(v)) return "";
+  const list = v.filter((x) => typeof x === "string").map((x) => x.replace(/[^\p{L} ().-]/gu, "").trim().slice(0, 40)).filter(Boolean).slice(0, max);
+  if (!list.length) return "";
+  return `\nEstilo culinário: a ${what} deve seguir a culinária típica de ${list.join(", ")}${list.length > 1 ? " (distribua os estilos ao longo da semana)" : ""}, adaptando aos ingredientes, objetivo e restrições do usuário.`;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -201,7 +208,7 @@ Orçamento: ${p.orcamento || "moderado"}
 Alimentos que gosta: ${p.preferencias || "nenhuma preferência especial"}
 Alimentos que NÃO gosta (EVITAR no cardápio): ${p.nao_gosta || "nenhum"}
 ${Array.isArray(p.evitar_pratos) && p.evitar_pratos.length ? `RECRIAÇÃO: crie um cardápio DIFERENTE do anterior, com refeições e combinações variadas, mantendo objetivo e restrições. NÃO repita estes pratos: ${p.evitar_pratos.slice(0, 60).map((x: unknown) => String(x).slice(0, 80)).join("; ")}` : ""}
-Deficiências nutricionais a reforçar: ${p.deficiencias || "nenhuma"}`;
+Deficiências nutricionais a reforçar: ${p.deficiencias || "nenhuma"}${culinaryLine(p?.paises, 4, "cardápio")}`;
     } else if (type === "cardapio_esporte") {
       systemPrompt = `Você é um nutricionista esportivo brasileiro especializado. Gere um cardápio semanal completo (segunda a domingo) em JSON, personalizado para atletas e praticantes de atividade física, sempre respeitando restrições, alergias e condições clínicas do usuário (contexto de saúde tem PRIORIDADE MÁXIMA).
 Cada dia deve ter: cafe_da_manha, almoco, jantar, lanche_pre_treino, lanche_pos_treino.
@@ -235,7 +242,7 @@ O modo_preparo deve ter passos bem explicados com detalhes de técnica culinári
 Você TAMBÉM deve avaliar a receita em relação ao OBJETIVO PRINCIPAL do usuário (emagrecer, ganhar massa muscular, manter o peso, melhorar a saúde geral ou melhorar performance esportiva) e às condições de saúde dele (diabetes, hipertensão etc), se informados no contexto pessoal.
 Responda APENAS com JSON válido: { "nome": "...", "descricao": "...", "tempo_preparo": "ex: 45 minutos", "dificuldade": "fácil" ou "médio" ou "difícil", "porcoes": "...", "ingredientes": ["ingrediente com quantidade"], "modo_preparo": ["passo 1 muito detalhado", "passo 2 muito detalhado", ...], "informacoes_nutricionais": { "calorias": "...", "proteinas": "...", "carboidratos": "...", "gorduras": "...", "fibras": "..." }, "dicas": "...", "avaliacao_objetivo": { "objetivo": "objetivo do usuário em texto curto, ex: Emagrecer", "nota": 4.2, "justificativa": "máximo 3 linhas justificando a nota para o objetivo do usuário; se houver condição de saúde relevante, inclua um alerta iniciando com '⚠️ Atenção:'" } }
 A "nota" é um número decimal de 0 a 5 (uma casa decimal). Se o objetivo do usuário não for informado, use "Saúde geral".`;
-      userPrompt = `Crie uma receita detalhada usando estes ingredientes: ${ingredients}`;
+      userPrompt = `Crie uma receita detalhada usando estes ingredientes: ${ingredients}${culinaryLine(preferences?.paises, 1, "receita")}`;
     } else if (type === "identificar_alimentos_foto") {
       // Use vision model to identify foods from photo
       const imageUrl = preferences.image_base64;
