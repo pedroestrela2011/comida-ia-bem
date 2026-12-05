@@ -1,6 +1,6 @@
 import { CountryPicker } from "@/components/dashboard/CountryPicker";
 import { MAX_COUNTRIES_MENU } from "@/data/countries";
-import { Globe as Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CalendarDays, ShoppingCart, Loader2, Sparkles, Clock, Flame, Dumbbell, Wheat, Droplets, Salad, BarChart3, Lightbulb, BookOpen, ArrowLeft, ThumbsUp, ThumbsDown, Trash2, RefreshCw, Download } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
