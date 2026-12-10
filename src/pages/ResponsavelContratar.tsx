@@ -1,3 +1,4 @@
+import { openExternalUrl } from "@/lib/open-external";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ const ResponsavelContratar = () => {
       });
       if (error) throw error;
       if (!data?.url) throw new Error("O checkout não retornou um endereço válido.");
-      window.location.assign(data.url);
+      openExternalUrl(data.url);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "O link pode ter expirado. Peça outro link ao titular da conta.";
       toast({

@@ -1,3 +1,4 @@
+import { openExternalUrl } from "@/lib/open-external";
 import { checkCheckoutAccess, checkoutErrorMessage } from "@/lib/checkout-access";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -67,14 +68,7 @@ const VerificarEmail = () => {
             });
             if (error) throw error;
             if (data?.url) {
-              const win = window.open(data.url, "_blank", "noopener,noreferrer");
-              if (!win) {
-                if (window.top) {
-                  window.top.location.href = data.url;
-                } else {
-                  window.location.href = data.url;
-                }
-              }
+              openExternalUrl(data.url);
               navigate("/dashboard");
               return;
             }

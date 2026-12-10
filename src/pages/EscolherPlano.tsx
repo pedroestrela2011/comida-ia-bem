@@ -1,3 +1,4 @@
+import { openExternalUrl } from "@/lib/open-external";
 import { checkCheckoutAccess, checkoutErrorMessage } from "@/lib/checkout-access";
 import { PLANS } from "@/data/plans";
 import { useEffect, useState } from "react";
@@ -91,7 +92,7 @@ const EscolherPlano = () => {
       });
       if (error) throw error;
       if (!data?.url) throw new Error("O checkout não retornou um endereço válido.");
-      window.location.assign(data.url);
+      openExternalUrl(data.url);
     } catch (err: any) {
       toast({
         title: "Não foi possível iniciar o pagamento",

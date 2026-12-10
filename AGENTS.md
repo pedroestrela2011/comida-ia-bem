@@ -13,3 +13,4 @@
 - Share Stripe billing identifiers between the frontend catalog and payment functions; accept only current checkout prices while recognizing legacy products to preserve existing subscriptions.
 
 - Check stored profile age before every direct checkout entry point; route adolescents to responsible-adult checkout and display server errors without weakening server-side age enforcement.
+- Open Stripe checkout/portal URLs only via src/lib/open-external.ts (new tab, top-frame fallback), because Stripe refuses to render inside the preview iframe and shows a blank screen.

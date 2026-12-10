@@ -1,3 +1,4 @@
+import { openExternalUrl } from "@/lib/open-external";
 import { useState } from "react";
 import { Lock, Crown, Star, Zap, Check, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,8 +42,7 @@ export function TrialExpired() {
       });
       if (error) throw error;
       if (data?.url) {
-        const win = window.open(data.url, "_blank", "noopener,noreferrer");
-        if (!win) window.location.href = data.url;
+        openExternalUrl(data.url);
       }
     } catch (err: any) {
       toast({

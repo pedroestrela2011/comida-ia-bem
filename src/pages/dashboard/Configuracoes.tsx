@@ -1,3 +1,4 @@
+import { openExternalUrl } from "@/lib/open-external";
 import { useNavigate } from "react-router-dom";
 import { checkCheckoutAccess, checkoutErrorMessage } from "@/lib/checkout-access";
 import { PLANS } from "@/data/plans";
@@ -878,7 +879,7 @@ function PlanosTab() {
       });
       if (error) throw error;
       if (data?.url) {
-        window.open(data.url, "_blank");
+        openExternalUrl(data.url);
       }
     } catch (e: any) {
       toast({ title: "Erro ao iniciar checkout", description: await checkoutErrorMessage(e), variant: "destructive" });
@@ -893,7 +894,7 @@ function PlanosTab() {
       const { data, error } = await supabase.functions.invoke("customer-portal");
       if (error) throw error;
       if (data?.url) {
-        window.open(data.url, "_blank");
+        openExternalUrl(data.url);
       }
     } catch (e: any) {
       toast({ title: "Erro", description: e.message, variant: "destructive" });
