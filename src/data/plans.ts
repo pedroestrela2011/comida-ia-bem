@@ -1,22 +1,21 @@
 import { Crown, Star, Zap } from "lucide-react";
 
-// Existing billing identifiers are preserved; this catalog controls display only.
+import { STRIPE_PLANS } from "../../supabase/functions/_shared/billing-plans";
+
+// Billing identifiers are shared with checkout and subscription synchronization.
 export const PLAN_CONFIG = {
   essencial: {
-    product_id: "prod_UH384VjqiDfjkk",
-    price_id: "price_1TIV2IJlzscuia2SQCTSFa5u",
+    ...STRIPE_PLANS.essencial,
     label: "Essencial",
     price: "23,90",
   },
   equilibrio: {
-    product_id: "prod_UH38eWsa8YkfG9",
-    price_id: "price_1TIV2ZJlzscuia2SjJfXkJHU",
+    ...STRIPE_PLANS.equilibrio,
     label: "Equilíbrio",
     price: "41,90",
   },
   performance: {
-    product_id: "prod_UH39mhR0txjsdp",
-    price_id: "price_1TIV2sJlzscuia2SsODpd2HD",
+    ...STRIPE_PLANS.performance,
     label: "Performance",
     price: "83,90",
   },

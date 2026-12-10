@@ -1,3 +1,4 @@
+import { ALLOWED_PRICES } from "../_shared/billing-plans.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
@@ -6,11 +7,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-const ALLOWED_PRICES = new Set([
-  "price_1TIV2IJlzscuia2SQCTSFa5u",
-  "price_1TIV2ZJlzscuia2SjJfXkJHU",
-  "price_1TIV2sJlzscuia2SsODpd2HD",
-]);
+
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });

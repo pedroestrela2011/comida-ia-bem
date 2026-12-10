@@ -1,3 +1,4 @@
+import { PLAN_BY_PRODUCT } from "../_shared/billing-plans.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
@@ -88,12 +89,8 @@ serve(async (req) => {
       if (!linkedSubscription) continue;
 
       const productId = linkedSubscription.items.data[0]?.price.product;
-      const guardianPlanMap: Record<string, string> = {
-        "prod_UH384VjqiDfjkk": "essencial",
-        "prod_UH38eWsa8YkfG9": "equilibrio",
-        "prod_UH39mhR0txjsdp": "performance",
-      };
-      const plan = guardianPlanMap[String(productId)];
+      
+      const plan = PLAN_BY_PRODUCT[String(productId)];
       if (!plan) {
         await supabase.from("profiles").update({ plano: "essencial", trial_ends_at: null, subscription_active: false }).eq("user_id", user.id);
         return json({ subscribed: false, plan: "essencial", trial_ends_at: null, subscription_end: null });
@@ -141,12 +138,8 @@ serve(async (req) => {
     }
 
     const productId = subscription.items.data[0]?.price.product;
-    const productPlanMap: Record<string, string> = {
-      "prod_UH384VjqiDfjkk": "essencial",
-      "prod_UH38eWsa8YkfG9": "equilibrio",
-      "prod_UH39mhR0txjsdp": "performance",
-    };
-    const plan = productPlanMap[String(productId)];
+    
+    const plan = PLAN_BY_PRODUCT[String(productId)];
     if (!plan) {
       await supabase.from("profiles").update({ plano: "essencial", subscription_active: false }).eq("user_id", user.id);
       return json({ subscribed: false, plan: "essencial", trial_ends_at: null, subscription_end: null });

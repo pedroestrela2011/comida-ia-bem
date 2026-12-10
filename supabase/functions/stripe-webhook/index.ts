@@ -1,3 +1,4 @@
+import { PLAN_BY_PRODUCT } from "../_shared/billing-plans.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
@@ -8,11 +9,7 @@ const json = (body: Record<string, unknown>, status = 200) =>
     headers: { "Content-Type": "application/json" },
   });
 
-const PLAN_BY_PRODUCT: Record<string, string> = {
-  "prod_UH384VjqiDfjkk": "essencial",
-  "prod_UH38eWsa8YkfG9": "equilibrio",
-  "prod_UH39mhR0txjsdp": "performance",
-};
+
 
 function metadataString(metadata: Stripe.Metadata | null | undefined, key: string): string | null {
   const value = metadata?.[key];
