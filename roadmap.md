@@ -17,5 +17,5 @@
 - [x] Painel do menu mobile com Como Funciona, Benefícios, Suporte e Termos de Serviço; Suporte e Termos também no cabeçalho desktop.
 - [ ] Informar o número de WhatsApp do suporte (aguardando o usuário).
 
-- [ ] Atualizar os identificadores de cobrança do Stripe e preservar reconhecimento de assinaturas anteriores.
-- [ ] Testar os três planos e implantar checkout, checkout do responsável, confirmação e webhook.
+- [x] Atualizar os identificadores de cobrança do Stripe e preservar reconhecimento de assinaturas anteriores.
+- [x] Testar os três planos (checkout criado sem pagamento) e implantar checkout, checkout do responsável, confirmação e webhook.
