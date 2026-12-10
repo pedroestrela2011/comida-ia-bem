@@ -19,3 +19,6 @@
 
 - [x] Atualizar os identificadores de cobrança do Stripe e preservar reconhecimento de assinaturas anteriores.
 - [x] Testar os três planos (checkout criado sem pagamento) e implantar checkout, checkout do responsável, confirmação e webhook.
+
+- [x] Tratar bloqueio de checkout por idade nas configurações, escolha de plano e verificação de e-mail, preservando a contratação pelo responsável.
+- [x] Verificar com conta adolescente que o clique abre o fluxo do responsável sem chamar o checkout direto.

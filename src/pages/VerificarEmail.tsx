@@ -1,3 +1,4 @@
+import { checkCheckoutAccess, checkoutErrorMessage } from "@/lib/checkout-access";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, Mail, CheckCircle, CreditCard } from "lucide-react";
@@ -57,6 +58,10 @@ const VerificarEmail = () => {
 
         if (priceId) {
           try {
+            if (await checkCheckoutAccess() === "guardian") {
+              navigate("/escolher-plano", { replace: true });
+              return;
+            }
             const { data, error } = await supabase.functions.invoke("create-checkout", {
               body: { priceId },
             });
@@ -74,10 +79,9 @@ const VerificarEmail = () => {
               return;
             }
           } catch (err) {
-            console.error("Checkout error:", err);
             toast({
               title: "Erro ao redirecionar para pagamento",
-              description: "Você pode assinar depois nas configurações.",
+              description: await checkoutErrorMessage(err),
               variant: "destructive",
             });
           }

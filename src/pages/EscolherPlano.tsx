@@ -1,3 +1,4 @@
+import { checkCheckoutAccess, checkoutErrorMessage } from "@/lib/checkout-access";
 import { PLANS } from "@/data/plans";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,12 @@ const EscolherPlano = () => {
     setSelectedPlan(planId);
     setLoading(true);
     try {
+      if (await checkCheckoutAccess() === "guardian") {
+        setIsMinor(true);
+        setSelectedPlan(null);
+        setLoading(false);
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: { priceId: PLAN_CONFIG[planId].price_id },
       });
@@ -88,7 +95,7 @@ const EscolherPlano = () => {
     } catch (err: any) {
       toast({
         title: "Não foi possível iniciar o pagamento",
-        description: err?.message || "Tente novamente mais tarde.",
+        description: await checkoutErrorMessage(err),
         variant: "destructive",
       });
       setSelectedPlan(null);

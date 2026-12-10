@@ -11,3 +11,5 @@
 - Recipe help chat (recipe-assistant function) is open to all plans and capped at 10 questions per user per recipe, counted server-side in recipe_question_usage keyed by a hash of recipe name + steps, so changing portions or reloading cannot reset it.
 
 - Share Stripe billing identifiers between the frontend catalog and payment functions; accept only current checkout prices while recognizing legacy products to preserve existing subscriptions.
+
+- Check stored profile age before every direct checkout entry point; route adolescents to responsible-adult checkout and display server errors without weakening server-side age enforcement.

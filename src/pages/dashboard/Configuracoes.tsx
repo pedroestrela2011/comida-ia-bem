@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { checkCheckoutAccess, checkoutErrorMessage } from "@/lib/checkout-access";
 import { PLANS } from "@/data/plans";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Settings, User, Shield, Moon, Sun, Camera, Loader2, Eye, EyeOff, Crown, Star, Zap, Check, X, Bell, Sparkles, HeartPulse } from "lucide-react";
@@ -857,6 +859,7 @@ function AutorizacoesResponsavelTab() {
 const plansData = PLANS;
 
 function PlanosTab() {
+  const navigate = useNavigate();
   const { plan: currentPlan, subscribed, subscriptionEnd, loading: subLoading, refreshSubscription } = useSubscription();
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
   const [managingPortal, setManagingPortal] = useState(false);
@@ -865,6 +868,10 @@ function PlanosTab() {
     if (planId === currentPlan) return;
     setCheckingOut(planId);
     try {
+      if (await checkCheckoutAccess() === "guardian") {
+        navigate("/escolher-plano");
+        return;
+      }
       const config = PLAN_CONFIG[planId as keyof typeof PLAN_CONFIG];
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: { priceId: config.price_id },
@@ -874,7 +881,7 @@ function PlanosTab() {
         window.open(data.url, "_blank");
       }
     } catch (e: any) {
-      toast({ title: "Erro ao iniciar checkout", description: e.message, variant: "destructive" });
+      toast({ title: "Erro ao iniciar checkout", description: await checkoutErrorMessage(e), variant: "destructive" });
     } finally {
       setCheckingOut(null);
     }
