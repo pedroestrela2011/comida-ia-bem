@@ -22,3 +22,7 @@
 
 - [x] Tratar bloqueio de checkout por idade nas configurações, escolha de plano e verificação de e-mail, preservando a contratação pelo responsável.
 - [x] Verificar com conta adolescente que o clique abre o fluxo do responsável sem chamar o checkout direto.
+
+
+- [x] Aplicar as correções selecionadas de autorização, pontos, conquistas, chat e consentimento.
+- [ ] Verificação independente de idade para os alertas de data de nascimento auto-declarada (aguardando provedor/decisão do usuário).

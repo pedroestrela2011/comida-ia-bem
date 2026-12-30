@@ -38,6 +38,23 @@ function culinaryLine(v: unknown, max: number, what: string): string {
   return `\nEstilo culinário: a ${what} deve seguir a culinária típica de ${list.join(", ")}${list.length > 1 ? " (distribua os estilos ao longo da semana)" : ""}, adaptando aos ingredientes, objetivo e restrições do usuário.`;
 }
 
+function validateImageDataUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 10_000_000) return null;
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match || match[2].length % 4 !== 0) return null;
+  try {
+    const binary = atob(match[2]);
+    if (binary.length > 7 * 1024 * 1024) return null;
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const isPng = bytes.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, i) => bytes[i] === byte);
+    const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isWebp = bytes.length >= 12 && binary.slice(0, 4) === "RIFF" && binary.slice(8, 12) === "WEBP";
+    return (isPng || isJpeg || isWebp) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -245,7 +262,12 @@ A "nota" é um número decimal de 0 a 5 (uma casa decimal). Se o objetivo do usu
       userPrompt = `Crie uma receita detalhada usando estes ingredientes: ${ingredients}${culinaryLine(preferences?.paises, 1, "receita")}`;
     } else if (type === "identificar_alimentos_foto") {
       // Use vision model to identify foods from photo
-      const imageUrl = preferences.image_base64;
+      const imageUrl = validateImageDataUrl(preferences?.image_base64);
+      if (!imageUrl) {
+        return new Response(JSON.stringify({ error: "Envie uma imagem válida nos formatos PNG, JPEG ou WebP." }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const visionResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -451,6 +473,20 @@ Use emojis ocasionalmente para ser mais amigável.`;
         return new Response(JSON.stringify({ error: "Resposta inválida da IA" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       await serviceForHealth.from("menu_creations").insert({ user_id: userIdForHealth, kind: preferences?.recriar ? "recriar" : "criar" });
+    }
+
+    const receiptAction = type === "cardapio" ? "cardapio"
+      : type === "cardapio_esporte" ? "esporte"
+      : type === "analisador_prato" ? "analisador"
+      : type === "receita" ? "receita"
+      : null;
+    if (receiptAction) {
+      const { error: receiptError } = await serviceForHealth.from("activity_receipts").insert({
+        user_id: userIdForHealth,
+        action: receiptAction,
+        source_key: `ai:${type}:${crypto.randomUUID()}`,
+      });
+      if (receiptError) console.error("Activity receipt error:", receiptError.message);
     }
 
     return new Response(JSON.stringify({ content }), {

@@ -26,13 +26,18 @@ serve(async (req) => {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
     const token = authHeader.replace("Bearer ", "");
+    const userClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      { global: { headers: { Authorization: authHeader } } },
+    );
 
     const { data: userData, error: userErr } = await supabase.auth.getUser(token);
     if (userErr || !userData?.user) return json({ error: "Unauthorized" }, 401);
     const caller = userData.user;
 
     // Verify caller is admin
-    const { data: isAdminData } = await supabase.rpc("has_role", {
+    const { data: isAdminData } = await userClient.rpc("has_role", {
       _user_id: caller.id,
       _role: "admin",
     });
@@ -69,16 +74,26 @@ serve(async (req) => {
 
       // Find user by email via admin listUsers (paginate up to a few pages)
       let targetUserId: string | null = null;
+      let targetUser: typeof caller | null = null;
       for (let page = 1; page <= 10 && !targetUserId; page++) {
         const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
         if (error) return json({ error: error.message }, 500);
         const match = data.users.find((u) => (u.email ?? "").toLowerCase() === email);
-        if (match) targetUserId = match.id;
+        if (match) {
+          targetUserId = match.id;
+          targetUser = match;
+        }
         if (data.users.length < 200) break;
       }
-      if (!targetUserId) return json({ error: "Nenhuma conta encontrada com esse e-mail. A pessoa precisa se cadastrar primeiro." }, 200);
+      if (!targetUserId || !targetUser) return json({ error: "Nenhuma conta encontrada com esse e-mail. A pessoa precisa se cadastrar primeiro." }, 200);
 
       if (action === "grant") {
+        const confirmedAt = targetUser.email_confirmed_at ? new Date(targetUser.email_confirmed_at).getTime() : 0;
+        const createdAt = targetUser.created_at ? new Date(targetUser.created_at).getTime() : 0;
+        const hasIndependentConfirmation = Boolean(targetUser.confirmation_sent_at && confirmedAt > createdAt);
+        if (!hasIndependentConfirmation) {
+          return json({ error: "Só é possível promover contas cujo e-mail foi confirmado por um link de confirmação." }, 200);
+        }
         const { error } = await supabase
           .from("user_roles")
           .insert({ user_id: targetUserId, role: "admin" });

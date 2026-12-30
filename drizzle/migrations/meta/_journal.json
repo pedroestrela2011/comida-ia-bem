@@ -64,6 +64,34 @@
       "when": 1796317375559,
       "tag": "0008_recipe_question_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798647227900,
+      "tag": "0009_secure_selected_security_findings",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798647417873,
+      "tag": "0010_close_achievement_insert_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798647507386,
+      "tag": "0011_disable_self_reported_tracking_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798647554753,
+      "tag": "0012_block_signup_health_metadata",
+      "breakpoints": true
     }
   ]
 }

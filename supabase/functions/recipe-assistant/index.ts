@@ -5,6 +5,7 @@ import { streamResponse, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.21
 
 // Recipe-scoped helper chat: open to every plan, limited to 10 questions per recipe per user.
 const LIMIT = 10;
+const MONTHLY_TOTAL_LIMIT = 100;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -39,13 +40,22 @@ serve(async (req) => {
       modo_preparo: list(r.modo_preparo, 40, 600),
       porcoes: str(String(r.porcoes ?? ""), 40),
     };
-    if (!recipe.nome && !recipe.modo_preparo.length) return json({ error: "Receita inválida." }, 400);
-    const key = await sha(JSON.stringify([recipe.nome, recipe.modo_preparo]));
+    if (!recipe.nome) return json({ error: "Receita inválida." }, 400);
+    const identity = recipe.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ").slice(0, 200);
+    const key = await sha(identity);
+    const monthStart = new Date();
+    monthStart.setUTCDate(1);
+    monthStart.setUTCHours(0, 0, 0, 0);
 
-    const { data: row } = await service.from("recipe_question_usage").select("count").eq("user_id", userId).eq("recipe_key", key).maybeSingle();
+    const [{ data: row }, { count: monthlyUsed }] = await Promise.all([
+      service.from("recipe_question_usage").select("count").eq("user_id", userId).eq("recipe_key", key).maybeSingle(),
+      service.from("recipe_question_events").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", monthStart.toISOString()),
+    ]);
     const used = row?.count ?? 0;
-    if (body?.mode === "status") return json({ used, limit: LIMIT });
+    const totalUsed = monthlyUsed ?? 0;
+    if (body?.mode === "status") return json({ used, limit: LIMIT, total_used: totalUsed, total_limit: MONTHLY_TOTAL_LIMIT });
     if (used >= LIMIT) return json({ error: "Você já fez as 10 perguntas sobre esta receita.", used, limit: LIMIT }, 429);
+    if (totalUsed >= MONTHLY_TOTAL_LIMIT) return json({ error: "Você atingiu o limite mensal de perguntas do assistente de receitas.", used, limit: LIMIT }, 429);
 
     const messages = buildSafeConversation(body?.messages, 30, 2000);
     if (!messages.length) return json({ error: "Envie uma pergunta." }, 400);
@@ -69,8 +79,9 @@ serve(async (req) => {
     }
     if (!reply.trim()) return json({ error: "Não foi possível responder agora." }, 500);
 
+    await service.from("recipe_question_events").insert({ user_id: userId, recipe_key: key });
     await service.from("recipe_question_usage").upsert({ user_id: userId, recipe_key: key, count: used + 1, updated_at: new Date().toISOString() });
-    return json({ reply, used: used + 1, limit: LIMIT });
+    return json({ reply, used: used + 1, limit: LIMIT, total_used: totalUsed + 1, total_limit: MONTHLY_TOTAL_LIMIT });
   } catch (e) {
     console.error(e);
     return json({ error: "Erro inesperado." }, 500);

@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_receipts: {
+        Row: {
+          action: string
+          created_at: string
+          daily_recorded_at: string | null
+          id: string
+          source_key: string
+          user_id: string
+          xp_awarded_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          daily_recorded_at?: string | null
+          id?: string
+          source_key: string
+          user_id: string
+          xp_awarded_at?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          daily_recorded_at?: string | null
+          id?: string
+          source_key?: string
+          user_id?: string
+          xp_awarded_at?: string | null
+        }
+        Relationships: []
+      }
       adapted_diets: {
         Row: {
           compatibilidade: number | null
@@ -685,6 +716,28 @@ export type Database = {
         }
         Relationships: []
       }
+      recipe_question_events: {
+        Row: {
+          created_at: string
+          id: string
+          recipe_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipe_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipe_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       recipe_question_usage: {
         Row: {
           count: number
@@ -973,6 +1026,10 @@ export type Database = {
           p_policy_version: string
           p_profile_data: Json
         }
+        Returns: undefined
+      }
+      sync_activity_receipts: {
+        Args: { p_user_id: string }
         Returns: undefined
       }
     }

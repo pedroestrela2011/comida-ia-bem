@@ -6,9 +6,10 @@
 - Export adapted-diet shopping PDFs from the displayed shopping list and its original checkbox keys, scaling by the selected portion multiplier and preserving missing quantities explicitly, so downloads match the screen without inventing nutrition data.
 - Enforce the monthly menu-creation limit server-side in the menu-generation function, recording a creation only after a valid menu is produced, so create and recreate share one counter and failures never consume it.
 
-- Daily actions/scores are written only via the register_daily_action RPC with server-fixed points, so clients cannot inflate scores or streaks.
+- Daily actions/scores are written only via the register_daily_action RPC with server-fixed points and a server-confirmed activity receipt, so clients cannot inflate scores or streaks.
+- Only the sync-achievements function writes user_achievements; self-reported food tracking remains informational and never grants XP or achievements.
 - AI functions forward client chat history only as quoted user-role context (_shared/conversation.ts), never as assistant turns, to prevent spoofed model replies.
-- Recipe help chat (recipe-assistant function) is open to all plans and capped at 10 questions per user per recipe, counted server-side in recipe_question_usage keyed by a hash of recipe name + steps, so changing portions or reloading cannot reset it.
+- Recipe help chat (recipe-assistant function) is open to all plans and capped at 10 questions per user per recipe, with a server-side monthly total ceiling; its key uses the normalized recipe name so editing preparation details cannot reset the per-recipe limit.
 
 - Share Stripe billing identifiers between the frontend catalog and payment functions; accept only current checkout prices while recognizing legacy products to preserve existing subscriptions.
 

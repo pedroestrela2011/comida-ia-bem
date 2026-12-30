@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { PENDING_SIGNUP_KEY } from "./Cadastro";
@@ -67,7 +66,6 @@ const OnboardingSaude = () => {
   });
   const [guardianCheckDone, setGuardianCheckDone] = useState(false);
   const [guardianAuthorized, setGuardianAuthorized] = useState(false);
-  const [guardianDeclared, setGuardianDeclared] = useState(false);
 
   useEffect(() => {
     const loadPending = async () => {
@@ -88,6 +86,7 @@ const OnboardingSaude = () => {
               .select("id")
               .eq("user_id", authData.user.id)
               .eq("authorization_type", "guardian")
+              .not("guardian_user_id", "is", null)
               .is("revoked_at", null)
               .limit(1)
               .maybeSingle();
@@ -170,15 +169,8 @@ const OnboardingSaude = () => {
         <div className="w-full max-w-lg space-y-5 rounded-xl border border-border bg-card p-6">
           <h2 className="text-2xl font-display font-bold text-foreground">Autorização do responsável</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Antes de informar medidas corporais, hábitos alimentares ou condições de saúde, o responsável legal deve ler e confirmar a declaração abaixo.
+            Para proteger os dados do adolescente, a autorização precisa ser registrada por um responsável em uma conta adulta verificada. A declaração feita dentro da própria conta do adolescente não é mais aceita.
           </p>
-          <label htmlFor="guardian-declaration" className="flex items-start gap-3 rounded-lg border border-border p-4 cursor-pointer">
-            <Checkbox id="guardian-declaration" checked={guardianDeclared} onCheckedChange={(v) => setGuardianDeclared(v === true)} className="mt-0.5" />
-            <span className="text-sm leading-relaxed text-foreground">{GUARDIAN_DECLARATION}</span>
-          </label>
-          <Button className="w-full" disabled={!guardianDeclared} onClick={() => setGuardianAuthorized(true)}>
-            Continuar
-          </Button>
           <Button variant="outline" className="w-full" onClick={() => {
             sessionStorage.removeItem(PENDING_SIGNUP_KEY);
             navigate("/escolher-plano", { replace: true });
@@ -186,7 +178,6 @@ const OnboardingSaude = () => {
             Continuar sem informar dados de saúde
           </Button>
           <p className="text-xs text-muted-foreground">
-            A autorização pode ser revogada a qualquer momento em Configurações; os dados de saúde salvos serão apagados.
             Consulte a <Link to="/privacidade" className="text-primary underline">Política de Privacidade</Link>.
           </p>
         </div>

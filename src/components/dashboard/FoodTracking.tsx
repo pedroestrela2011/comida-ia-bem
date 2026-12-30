@@ -8,7 +8,6 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Check, Repeat, Lock, Camera, CalendarCheck, Loader2 } from "lucide-react";
 import { useFoodTracking } from "@/hooks/useFoodTracking";
-import { useGamification } from "@/hooks/useGamification";
 import {
   DIAS_LABEL, MEAL_LABEL, MealLog, calcWeek, mensagemObjetivo, plannedMeals,
   summaryAvailable, todayInTz, weekDates,
@@ -19,7 +18,6 @@ interface SavedMenu { id: string; created_at: string; dados: any; tipo: string }
 
 export default function FoodTracking({ objetivo }: { objetivo?: string | null }) {
   const ft = useFoodTracking();
-  const { awardXP } = useGamification();
   const [menus, setMenus] = useState<SavedMenu[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [draft, setDraft] = useState<Record<string, MealLog>>({});
@@ -94,7 +92,7 @@ export default function FoodTracking({ objetivo }: { objetivo?: string | null })
 
   const markDone = async (k: string) => {
     const next = { ...draft, [k]: { status: "cumprida" as const } };
-    if (await persist(next)) { setDraft(next); awardXP("meal_completed" as any, { acompanhamento: true }); }
+    if (await persist(next)) { setDraft(next); }
   };
 
   const confirmSub = async () => {

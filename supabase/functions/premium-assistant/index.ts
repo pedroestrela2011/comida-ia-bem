@@ -32,6 +32,19 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+function currentWeekStart(): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? "0";
+  const date = new Date(Date.UTC(Number(value("year")), Number(value("month")) - 1, Number(value("day"))));
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}
+
 function sanitizeMessages(value: unknown): Array<{ role: "user" | "assistant"; content: unknown }> {
   if (!Array.isArray(value)) return [];
   return value
@@ -65,9 +78,7 @@ serve(async (req) => {
     const body = await req.json();
     const mode: string = body.mode || "chat";
     const messages = buildSafeConversation(body.messages, 50, 12000);
-    const weekStart: string = /^\d{4}-\d{2}-\d{2}$/.test(body.week_start || "")
-      ? body.week_start
-      : new Date().toISOString().slice(0, 10);
+    const weekStart = currentWeekStart();
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");

@@ -108,7 +108,7 @@ export default function Admin() {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          O usuário precisa já estar cadastrado no site.
+          O usuário precisa já estar cadastrado e ter confirmado o e-mail por um link de confirmação.
         </p>
       </Card>
 
