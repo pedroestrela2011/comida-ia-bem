@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://comida-ia-bem.lovable.app/sitemap.xml
+Sitemap: https://comafacil.com/sitemap.xml
