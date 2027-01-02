@@ -41,7 +41,6 @@ export const XP_VALUES = {
   receita: 15,
   esporte: 25,
   progresso: 20,
-  pdf: 10,
   streak_7_bonus: 100,
   streak_30_bonus: 500,
 } as const;

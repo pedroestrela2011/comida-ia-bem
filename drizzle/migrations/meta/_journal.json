@@ -99,6 +99,13 @@
       "when": 1798901157068,
       "tag": "0013_secure_selected_access_and_replay",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798902245089,
+      "tag": "0014_disable_unverifiable_pdf_rewards",
+      "breakpoints": true
     }
   ]
 }

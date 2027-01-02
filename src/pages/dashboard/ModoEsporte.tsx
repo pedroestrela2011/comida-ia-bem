@@ -330,7 +330,7 @@ export default function ModoEsporte() {
           destacarProteina
           canDownload={canDownload}
           onLimitReached={() => setLimitOpen(true)}
-          onRegisterDownload={async () => { await registerDownload("lista_compras_esporte"); awardXP("pdf"); }}
+          onRegisterDownload={async () => { await registerDownload("lista_compras_esporte"); }}
         />
       ) : (
 

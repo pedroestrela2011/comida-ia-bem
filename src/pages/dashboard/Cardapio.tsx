@@ -271,7 +271,6 @@ export default function Cardapio() {
     try {
       exportReceitaPDF(r);
       await registerDownload("receita");
-      awardXP("pdf");
       toast({ title: "PDF gerado!" });
     } catch (e: any) {
       toast({ title: "Erro ao gerar PDF", description: e.message, variant: "destructive" });
@@ -304,7 +303,6 @@ export default function Cardapio() {
     try {
       exportCardapioPDF(pdfSource, pdfMode);
       await registerDownload(pdfMode === "dia" ? "cardapio_dia" : "cardapio_semana");
-      awardXP("pdf");
       setPdfDialogOpen(false);
       toast({ title: "PDF gerado com sucesso!" });
     } catch (e: any) {
@@ -496,7 +494,7 @@ export default function Cardapio() {
           storageKey={`cardapio-${viewingSaved?.id ?? "atual"}`}
           canDownload={canDownload}
           onLimitReached={() => setLimitOpen(true)}
-          onRegisterDownload={async () => { await registerDownload("lista_compras"); awardXP("pdf"); }}
+          onRegisterDownload={async () => { await registerDownload("lista_compras"); }}
         />
       ) : (
 

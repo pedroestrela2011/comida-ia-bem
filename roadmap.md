@@ -28,4 +28,4 @@
 - [ ] Verificação independente de idade para os alertas de data de nascimento auto-declarada (aguardando provedor/decisão do usuário).
 
 - [x] Corrigir leitura de dietas por plano, remetente de receitas, datas de PDFs e repetição de retirada de consentimento.
-- [ ] Impedir recompensas por PDFs não verificáveis (aguardando autorização para suspender essas recompensas ou transferir a geração ao servidor).
+- [x] Impedir recompensas por PDFs não verificáveis: downloads e limites continuam, mas não geram XP nem conquistas.

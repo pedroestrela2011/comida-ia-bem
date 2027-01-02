@@ -6,7 +6,6 @@ export type AchievementCategory =
   | "analisador"
   | "esporte"
   | "progresso"
-  | "pdf"
   | "streak"
   | "surpresa";
 
@@ -22,7 +21,6 @@ export type AchievementContext = {
   receitas: number;
   esporte: number;
   progressos: number;
-  pdfs: number;
   featuresUsed: Set<string>;
   weekendStreakWeeks: number;
   earlyMorningCardapio: boolean;
@@ -84,11 +82,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { key: "prog_90", title: "Dados que Não Mentem", description: "3 meses de atualizações", icon: "📊", category: "progresso", rarity: "epica", condition: (c) => c.progressos >= 90 },
   { key: "prog_180", title: "Obra de uma Vida", description: "6 meses de atualizações", icon: "🏆", category: "progresso", rarity: "lendaria", condition: (c) => c.progressos >= 180 },
 
-  // PDF
-  { key: "pdf_1", title: "Impresso e Planejado", description: "Primeiro PDF baixado", icon: "📄", category: "pdf", rarity: "comum", condition: (c) => c.pdfs >= 1 },
-  { key: "pdf_5", title: "Pasta da Saúde", description: "5 PDFs baixados", icon: "📁", category: "pdf", rarity: "rara", condition: (c) => c.pdfs >= 5 },
-  { key: "pdf_20", title: "Biblioteca Nutricional", description: "20 PDFs baixados", icon: "📚", category: "pdf", rarity: "epica", condition: (c) => c.pdfs >= 20 },
-
   // Streak
   { key: "streak_3", title: "Faísca Inicial", description: "3 dias consecutivos", icon: "🔥", category: "streak", rarity: "comum", condition: (c) => c.longestStreak >= 3 },
   { key: "streak_7", title: "Chama Acesa", description: "7 dias consecutivos", icon: "🔥", category: "streak", rarity: "rara", condition: (c) => c.longestStreak >= 7 },
@@ -99,7 +92,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   // Surpresa (secret)
   { key: "sec_ave_noturna", title: "Ave Noturna Arrependida", description: "Gerou um cardápio antes das 7h da manhã", icon: "🦉", category: "surpresa", rarity: "rara", secret: true, condition: (c) => c.earlyMorningCardapio },
   { key: "sec_heroi_fds", title: "Herói do Fim de Semana", description: "Manteve sequência no sábado e domingo por 4 semanas seguidas", icon: "🦸", category: "surpresa", rarity: "rara", secret: true, condition: (c) => c.weekendStreakWeeks >= 4 },
-  { key: "sec_curioso", title: "Curioso Insaciável", description: "Usou todas as funcionalidades da plataforma pelo menos uma vez", icon: "🧭", category: "surpresa", rarity: "epica", secret: true, condition: (c) => ["cardapio","receita","analisador","esporte","progresso","pdf"].every(f => c.featuresUsed.has(f)) },
+  { key: "sec_curioso", title: "Curioso Insaciável", description: "Usou todas as funcionalidades da plataforma pelo menos uma vez", icon: "🧭", category: "surpresa", rarity: "epica", secret: true, condition: (c) => ["cardapio","receita","analisador","esporte","progresso"].every(f => c.featuresUsed.has(f)) },
   { key: "sec_sem_erro", title: "Sem Margem para Erro", description: "Completou todas as refeições de um dia por 7 dias seguidos", icon: "🎯", category: "surpresa", rarity: "epica", secret: true, condition: (c) => c.perfectDaysStreak >= 7 },
   { key: "sec_silencioso", title: "O Silencioso Invicto", description: "Acumulou 5000 XP sem nunca perder uma sequência", icon: "🥷", category: "surpresa", rarity: "lendaria", secret: true, condition: (c) => c.totalXP >= 5000 && !c.everLostStreak },
   { key: "sec_alem", title: "Além do Limite", description: "Atingiu o nível máximo Guardião do Equilíbrio", icon: "🌌", category: "surpresa", rarity: "lendaria", secret: true, condition: (c) => c.totalXP >= 10000 },
@@ -111,7 +104,6 @@ export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   analisador: "Analisador",
   esporte: "Esporte",
   progresso: "Progresso",
-  pdf: "PDFs",
   streak: "Sequência",
   surpresa: "Surpresa",
 };

@@ -173,7 +173,6 @@ export default function Receitas() {
     try {
       exportReceitaPDF(r);
       await registerDownload("receita");
-      awardXP("pdf");
       toast({ title: "PDF gerado!" });
     } catch (e: any) {
       toast({ title: "Erro ao gerar PDF", description: e.message, variant: "destructive" });

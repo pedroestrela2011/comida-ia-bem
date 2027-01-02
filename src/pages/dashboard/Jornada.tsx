@@ -42,10 +42,10 @@ export default function Jornada() {
   const level = getLevel(totalXP);
   const progress = getProgress(totalXP);
   const totalAchievements = ACHIEVEMENTS.length;
-  const totalUnlocked = unlocked.size;
+  const totalUnlocked = ACHIEVEMENTS.filter((achievement) => unlocked.has(achievement.key)).length;
   const overallPct = Math.round((totalUnlocked / totalAchievements) * 100);
 
-  const categories: AchievementCategory[] = ["alimentacao","streak","receitas","analisador","esporte","progresso","pdf","surpresa"];
+  const categories: AchievementCategory[] = ["alimentacao","streak","receitas","analisador","esporte","progresso","surpresa"];
 
   return (
     <div className="space-y-5 max-w-3xl mx-auto pb-8">

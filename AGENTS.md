@@ -8,6 +8,7 @@
 
 - Daily actions/scores are written only via the register_daily_action RPC with server-fixed points and a server-confirmed activity receipt, so clients cannot inflate scores or streaks.
 - Only the sync-achievements function writes user_achievements; self-reported food tracking remains informational and never grants XP or achievements.
+- Client-generated PDF downloads may count toward plan limits and weekly history, but never create activity receipts, XP or achievements, because the client cannot prove a completed download.
 - AI functions forward client chat history only as quoted user-role context (_shared/conversation.ts), never as assistant turns, to prevent spoofed model replies.
 - Recipe help chat (recipe-assistant function) is open to all plans and capped at 10 questions per user per recipe, with a server-side monthly total ceiling; its key uses the normalized recipe name so editing preparation details cannot reset the per-recipe limit.
 
