@@ -20,7 +20,7 @@ beforeAll(async () => {
   await db.exec(`
     CREATE FUNCTION public.has_plan_access(uuid, text) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
     CREATE TABLE public.profiles(user_id uuid PRIMARY KEY, gamificacao_ativa boolean NOT NULL DEFAULT true);
-    CREATE TABLE public.progress_records(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL);
+    CREATE TABLE public.progress_records(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, peso numeric);
     CREATE TABLE public.pdf_downloads(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, tipo text NOT NULL);
     CREATE TABLE public.activity_receipts(
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -62,6 +62,7 @@ beforeAll(async () => {
     INSERT INTO public.profiles(user_id) VALUES('${user}');
   `);
   await db.exec(readFileSync('drizzle/migrations/0014_disable_unverifiable_pdf_rewards.sql', 'utf8'));
+  await db.exec(readFileSync('drizzle/migrations/0018_require_meaningful_progress_for_rewards.sql', 'utf8'));
 }, 30000);
 
 afterAll(async () => { await db.close(); });
@@ -83,8 +84,14 @@ it('rejects PDF XP without creating reward history', async () => {
   expect(result.rows[0].count).toBe(0);
 });
 
+it('rejects empty progress records before they can produce rewards', async () => {
+  await expect(db.exec(`INSERT INTO public.progress_records(user_id) VALUES('${user}')`)).rejects.toThrow('progress_records_valid_weight');
+  const result = await db.query<{ count: number }>(`SELECT count(*)::int AS count FROM public.activity_receipts WHERE action = 'progresso'`);
+  expect(result.rows[0].count).toBe(0);
+});
+
 it('keeps confirmed progress rewards working', async () => {
-  await db.exec(`INSERT INTO public.progress_records(user_id) VALUES('${user}')`);
+  await db.exec(`INSERT INTO public.progress_records(user_id, peso) VALUES('${user}', 70)`);
   const result = await db.query<{ total_xp: number }>(`SELECT (public.award_xp('progresso', '{}'::jsonb)).total_xp AS total_xp`);
   expect(result.rows[0].total_xp).toBe(20);
 });

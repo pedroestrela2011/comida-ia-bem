@@ -127,6 +127,13 @@
       "when": 1798908650925,
       "tag": "0017_remove_mandatory_age_review",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798909857776,
+      "tag": "0018_require_meaningful_progress_for_rewards",
+      "breakpoints": true
     }
   ]
 }
