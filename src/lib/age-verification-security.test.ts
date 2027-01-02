@@ -65,6 +65,7 @@ beforeAll(async () => {
   `);
   await db.exec(readFileSync('drizzle/migrations/0015_require_independent_age_verification.sql', 'utf8'));
   await db.exec(readFileSync('drizzle/migrations/0016_restrict_age_verification_grants.sql', 'utf8'));
+  await db.exec(readFileSync('drizzle/migrations/0017_remove_mandatory_age_review.sql', 'utf8'));
   await db.exec(`
     CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
@@ -83,61 +84,55 @@ it('does not grant clients write privileges on age verification', async () => {
   expect(result.rows[0].can_write).toBe(false);
 });
 
-it('creates a pending verification without granting a trial or storing a verified birth date', async () => {
-  await db.query(
-    `INSERT INTO auth.users (id, raw_user_meta_data) VALUES ($1, $2::jsonb)`,
-    [user, JSON.stringify({ nome: 'Teste', data_nascimento: '1990-01-01', pais: 'Brasil' })],
-  );
-  const result = await db.query<{
-    profile_birth: string | null;
-    trial: string | null;
-    status: string;
-    declared: string;
-  }>(`
-    SELECT p.data_nascimento AS profile_birth, p.trial_ends_at AS trial,
-      a.status, a.declared_birth_date::text AS declared
-    FROM public.profiles p JOIN public.age_verifications a ON a.user_id = p.user_id
-    WHERE p.user_id = '${user}'
+it('uses the declared adult birth date and grants seven days without manual review', async () => {
+  await db.query(`INSERT INTO auth.users (id, raw_user_meta_data) VALUES ($1, $2::jsonb)`,
+    [user, JSON.stringify({ nome: 'Teste', data_nascimento: '1990-01-01', pais: 'Brasil' })]);
+  const result = await db.query<{birth: string; trial_days: number; reviews: number}>(`
+    SELECT data_nascimento::text AS birth,
+      EXTRACT(EPOCH FROM (trial_ends_at - now())) / 86400 AS trial_days,
+      (SELECT count(*)::integer FROM public.age_verifications WHERE user_id = '${user}') AS reviews
+    FROM public.profiles WHERE user_id = '${user}'
   `);
-  expect(result.rows[0].profile_birth).toBeNull();
-  expect(result.rows[0].trial).toBeNull();
-  expect(result.rows[0].status).toBe('pending');
-  expect(result.rows[0].declared).toBe('1990-01-01');
+  expect(result.rows[0].birth).toBe('1990-01-01');
+  expect(Number(result.rows[0].trial_days)).toBeCloseTo(7, 2);
+  expect(result.rows[0].reviews).toBe(0);
 });
 
-it('rejects self-consent while the claimed adult age is still pending', async () => {
+it('still requires explicit health consent but does not require an age reviewer', async () => {
   await db.exec(`SET ROLE authenticated; SET test.user_id = '${user}'`);
-  await expect(db.query(`
-    SELECT public.save_health_profile_with_consent('{}'::jsonb, 'v1', 'texto', true)
-  `)).rejects.toThrow(/idade precisa ser confirmada/i);
-  await db.exec('RESET ROLE');
-});
-
-it('does not allow an administrator to approve their own account', async () => {
-  await expect(db.query(`
-    SELECT public.review_age_verification('${user}', 'approve', '1990-01-01', '${user}', true)
-  `)).rejects.toThrow(/própria idade/i);
-});
-
-it('lets a different administrator approve age and then permits adult self-consent', async () => {
-  await db.query(`INSERT INTO public.user_roles (user_id, role) VALUES ('${admin}', 'admin')`);
-  await db.query(`
-    SELECT public.review_age_verification('${user}', 'approve', '1990-01-01', '${admin}', true)
-  `);
-  const approved = await db.query<{ status: string; birth: string; trial: string | null }>(`
-    SELECT a.status, a.verified_birth_date::text AS birth, p.trial_ends_at::text AS trial
-    FROM public.age_verifications a JOIN public.profiles p ON p.user_id = a.user_id
-    WHERE a.user_id = '${user}'
-  `);
-  expect(approved.rows[0].status).toBe('approved');
-  expect(approved.rows[0].birth).toBe('1990-01-01');
-  expect(approved.rows[0].trial).not.toBeNull();
-
-  await db.exec(`SET ROLE authenticated; SET test.user_id = '${user}'`);
+  await expect(db.query(`SELECT public.save_health_profile_with_consent('{}'::jsonb, 'v1', 'texto', false)`))
+    .rejects.toThrow(/autorização válida/i);
   await db.query(`SELECT public.save_health_profile_with_consent('{}'::jsonb, 'v1', 'texto', true)`);
+  const consent = await db.query<{valid: boolean}>(`SELECT public.has_valid_health_consent('${user}') AS valid`);
+  expect(consent.rows[0].valid).toBe(true);
   await db.exec('RESET ROLE');
-  const consent = await db.query<{ authorization_type: string }>(`
-    SELECT authorization_type FROM public.health_data_consents WHERE user_id = '${user}'
-  `);
-  expect(consent.rows[0].authorization_type).toBe('self');
+});
+
+it('does not let a minor grant self-consent or receive an adult trial', async () => {
+  const minor = '00000000-0000-0000-0000-000000000003';
+  await db.query(`INSERT INTO auth.users(id,raw_user_meta_data) VALUES($1,jsonb_build_object('data_nascimento',(current_date - interval '15 years')::date::text))`, [minor]);
+  const trial = await db.query<{trial: string | null}>(`SELECT trial_ends_at AS trial FROM public.profiles WHERE user_id = '${minor}'`);
+  expect(trial.rows[0].trial).toBeNull();
+  await db.exec(`SET ROLE authenticated; SET test.user_id = '${minor}'`);
+  await expect(db.query(`SELECT public.save_health_profile_with_consent('{}'::jsonb,'v1','texto',true)`))
+    .rejects.toThrow(/responsável/i);
+  await db.exec('RESET ROLE');
+});
+
+it('keeps plan access restricted to paid accounts without requiring review status', async () => {
+  await db.exec(`SET test.user_id = '${user}'`);
+  const unpaid = await db.query<{allowed: boolean}>(`SELECT public.has_plan_access('${user}','essencial') AS allowed`);
+  expect(unpaid.rows[0].allowed).toBe(false);
+  await db.exec(`UPDATE public.profiles SET subscription_active = true WHERE user_id = '${user}';
+    INSERT INTO public.age_verifications(user_id,status,declared_birth_date) VALUES('${user}','pending','1990-01-01')`);
+  const paid = await db.query<{allowed: boolean}>(`SELECT public.has_plan_access('${user}','essencial') AS allowed`);
+  expect(paid.rows[0].allowed).toBe(true);
+  await db.exec(`SET test.user_id = '${admin}'`);
+  const other = await db.query<{allowed: boolean}>(`SELECT public.has_plan_access('${user}','essencial') AS allowed`);
+  expect(other.rows[0].allowed).toBe(false);
+});
+
+it('disables the retired manual review operation', async () => {
+  await expect(db.query(`SELECT public.review_age_verification('${user}','approve','1990-01-01','${admin}',true)`))
+    .rejects.toThrow(/desativada/i);
 });

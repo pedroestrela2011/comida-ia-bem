@@ -1,12 +1,24 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-import { approvedBirthDate, calculateValidatedAge, readAgeVerification } from "../_shared/age-verification.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+function getAge(birthDate: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+  const date = new Date(`${birthDate}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== birthDate) return null;
+  const today = new Date();
+  let age = today.getUTCFullYear() - date.getUTCFullYear();
+  if (
+    today.getUTCMonth() < date.getUTCMonth() ||
+    (today.getUTCMonth() === date.getUTCMonth() && today.getUTCDate() < date.getUTCDate())
+  ) age--;
+  return age;
+}
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -38,11 +50,14 @@ serve(async (req) => {
     const user = authData.user;
     if (authError || !user?.email) return json({ error: "Unauthorized" }, 401);
 
-    const { data: verification, error: verificationError } = await readAgeVerification(supabase, user.id);
-    const verifiedBirthDate = approvedBirthDate(verification, user.id);
-    if (verificationError || !verifiedBirthDate) return json({ error: "Sua idade precisa ser confirmada por um administrador" }, 403);
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("data_nascimento")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (profileError || !profile?.data_nascimento) return json({ error: "Profile age could not be validated" }, 403);
 
-    const age = calculateValidatedAge(verifiedBirthDate);
+    const age = getAge(profile.data_nascimento);
     if (age === null || age < 18) {
       return json({ error: "A área de cobrança está disponível somente para titulares adultos" }, 403);
     }

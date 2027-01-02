@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { ShieldCheck, Trash2, UserPlus, Loader2 } from "lucide-react";
-import { AgeVerificationAdmin } from "@/components/dashboard/AgeVerificationAdmin";
 
 interface AdminRow {
   user_id: string;
@@ -140,8 +139,6 @@ export default function Admin() {
           </ul>
         )}
       </Card>
-
-      <AgeVerificationAdmin />
     </div>
   );
 }

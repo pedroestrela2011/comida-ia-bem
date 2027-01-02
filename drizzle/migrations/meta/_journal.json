@@ -120,6 +120,13 @@
       "when": 1798904198367,
       "tag": "0016_restrict_age_verification_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798908650925,
+      "tag": "0017_remove_mandatory_age_review",
+      "breakpoints": true
     }
   ]
 }

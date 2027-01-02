@@ -14,5 +14,5 @@
 
 - Share Stripe billing identifiers between the frontend catalog and payment functions; accept only current checkout prices while recognizing legacy products to preserve existing subscriptions.
 
-- Require an administrator-approved age_verifications row, reviewed by someone other than the account holder, before trial, checkout or health-data access; signup birth dates are pending declarations, never proof.
+- Use the stored signup birth date for age rules without manual-review gates; retain minimum age, guardian checkout and health consent, because the owner removed mandatory independent age verification.
 - Open Stripe checkout/portal URLs only via src/lib/open-external.ts (new tab, top-frame fallback), because Stripe refuses to render inside the preview iframe and shows a blank screen.

@@ -2,7 +2,22 @@ import { buildSafeConversation } from "../_shared/conversation.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hasPaidPlanAccess } from "../_shared/plan-access.ts";
-import { approvedBirthDate, calculateValidatedAge, readAgeVerification } from "../_shared/age-verification.ts";
+// Strictly validate YYYY-MM-DD and calculate age using the UTC calendar date.
+// Invalid, impossible, or future birth dates return null so health data access fails closed.
+function calculateValidatedAge(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const birthDate = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== value) return null;
+
+  const today = new Date();
+  let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
+  const birthdayHasNotOccurred = today.getUTCMonth() < birthDate.getUTCMonth()
+    || (today.getUTCMonth() === birthDate.getUTCMonth() && today.getUTCDate() < birthDate.getUTCDate());
+  if (birthdayHasNotOccurred) age--;
+  return age >= 0 ? age : null;
+}
+
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -100,11 +115,15 @@ serve(async (req) => {
     let healthRestrictionsList: string[] = [];
     let healthAllergies = "";
     try {
-      // Only an administrator-approved birth date can authorize health data.
-      const { data: verification, error: identityError } = await readAgeVerification(serviceForHealth, userIdForHealth);
+      // Validate age from the non-sensitive birth-date field before any health
+      // consent lookup or health-profile query.
+      const { data: identity, error: identityError } = await serviceForHealth
+        .from("profiles")
+        .select("data_nascimento")
+        .eq("user_id", userIdForHealth)
+        .maybeSingle();
       if (identityError) throw identityError;
-      const verifiedBirthDate = approvedBirthDate(verification, userIdForHealth);
-      const validatedAge = calculateValidatedAge(verifiedBirthDate);
+      const validatedAge = calculateValidatedAge(identity?.data_nascimento);
       if (validatedAge === null || validatedAge < 18) {
         throw new Error("Idade não validada para uso de dados de saúde");
       }

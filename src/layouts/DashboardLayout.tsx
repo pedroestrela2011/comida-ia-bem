@@ -25,24 +25,17 @@ import { TrialBanner } from "@/components/dashboard/TrialBanner";
 import { toast } from "@/hooks/use-toast";
 import { useUserPlan } from "@/hooks/useUserPlan";
 import { clearLocalAuthSession, isStaleAuthSessionError } from "@/lib/auth-session";
-import { useAgeVerification } from "@/hooks/useAgeVerification";
-import { AgeVerificationPending } from "@/components/AgeVerificationPending";
 
 function DashboardShell() {
   const { trialExpired, loading } = useSubscription();
   const { isAdmin, loading: planLoading } = useUserPlan();
-  const { isApproved, loading: ageLoading, status: ageStatus } = useAgeVerification();
 
-  if (loading || planLoading || ageLoading) {
+  if (loading || planLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="animate-pulse text-primary text-lg">Carregando...</div>
       </div>
     );
-  }
-
-  if (!isAdmin && !isApproved) {
-    return <AgeVerificationPending status={ageStatus} />;
   }
 
   if (trialExpired && !isAdmin) {

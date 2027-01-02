@@ -25,7 +25,7 @@
 
 
 - [x] Aplicar as correções selecionadas de autorização, pontos, conquistas, chat e consentimento.
-- [x] Verificação independente de idade: cadastro fica pendente até revisão administrativa; teste, contratação e dados de saúde não usam a data auto-declarada.
+- [x] Retirar aprovação manual obrigatória de idade do cadastro, painel, onboarding e cobrança; preservar consentimento e regras para menores.
 
 - [x] Corrigir leitura de dietas por plano, remetente de receitas, datas de PDFs e repetição de retirada de consentimento.
 - [x] Impedir recompensas por PDFs não verificáveis: downloads e limites continuam, mas não geram XP nem conquistas.
