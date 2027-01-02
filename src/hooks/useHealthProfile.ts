@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { calcIMC, HealthProfile } from "@/lib/health";
 import { calculateAge } from "@/lib/account-age";
+import { approvedBirthDate, getOwnAgeVerification } from "@/lib/age-verification";
 
 const HEALTH_FIELDS = [
   "peso_kg",
@@ -32,19 +33,13 @@ export function useHealthProfile() {
     setProfile(null);
     setHasConsent(false);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      const { user, verification, error: verificationError } = await getOwnAgeVerification();
+      if (verificationError || !user) return;
 
-      // Read only the birth date first. Sensitive profile columns are fetched
-      // only after age and the matching authorization have both been validated.
-      const { data: identity, error: identityError } = await supabase
-        .from("profiles")
-        .select("data_nascimento")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (identityError || !identity) return;
-
-      const age = calculateAge(String(identity.data_nascimento || ""));
+      // Only an administrator-approved birth date can unlock health data.
+      const verifiedBirthDate = approvedBirthDate(verification, user.id);
+      if (!verifiedBirthDate) return;
+      const age = calculateAge(verifiedBirthDate);
       if (age === null) return;
       const expectedAuthorization = age < 18 ? "guardian" : "self";
       const consentQuery = (supabase as any)

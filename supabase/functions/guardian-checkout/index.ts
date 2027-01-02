@@ -2,6 +2,7 @@ import { ALLOWED_PRICES } from "../_shared/billing-plans.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { approvedBirthDate, calculateValidatedAge, readAgeVerification } from "../_shared/age-verification.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,17 +17,6 @@ async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
-function getAge(birthDate: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
-  const date = new Date(`${birthDate}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== birthDate) return null;
-  const today = new Date();
-  let age = today.getUTCFullYear() - date.getUTCFullYear();
-  if (today.getUTCMonth() < date.getUTCMonth() ||
-      (today.getUTCMonth() === date.getUTCMonth() && today.getUTCDate() < date.getUTCDate())) age--;
-  return age;
-}
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -65,13 +55,10 @@ serve(async (req) => {
     }
     requestId = requestRow.id;
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("data_nascimento")
-      .eq("user_id", requestRow.beneficiary_user_id)
-      .maybeSingle();
-    const age = profile?.data_nascimento ? getAge(profile.data_nascimento) : null;
-    if (profileError || age === null || age < 12 || age >= 18) return json({ error: "A conta beneficiária não atende aos critérios de idade" }, 403);
+    const { data: verification, error: verificationError } = await readAgeVerification(supabase, requestRow.beneficiary_user_id);
+    const verifiedBirthDate = approvedBirthDate(verification, requestRow.beneficiary_user_id);
+    const age = calculateValidatedAge(verifiedBirthDate);
+    if (verificationError || age === null || age < 12 || age >= 18) return json({ error: "A idade da conta beneficiária precisa ser confirmada por um administrador e estar entre 12 e 17 anos" }, 403);
 
     // Atomically consume the one-time token before contacting Stripe.
     const { data: claimed, error: claimError } = await supabase

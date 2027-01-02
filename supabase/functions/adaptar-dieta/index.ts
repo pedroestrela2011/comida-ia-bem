@@ -1,22 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hasPaidPlanAccess } from "../_shared/plan-access.ts";
- // Strictly validate YYYY-MM-DD and calculate age using the UTC calendar date.
- // Invalid, impossible, or future birth dates return null so health data access fails closed.
- function calculateValidatedAge(value: unknown): number | null {
-   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-   const birthDate = new Date(`${value}T00:00:00.000Z`);
-   if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== value) return null;
-   const today = new Date();
-   let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
-   const birthdayHasNotOccurred = today.getUTCMonth() < birthDate.getUTCMonth()
-     || (today.getUTCMonth() === birthDate.getUTCMonth() && today.getUTCDate() < birthDate.getUTCDate());
-   if (birthdayHasNotOccurred) age--;
-   return age >= 0 ? age : null;
- }
-
-
-const corsHeaders = {
+import { approvedBirthDate, calculateValidatedAge, readAgeVerification } from "../_shared/age-verification.ts";
+ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
@@ -107,7 +93,7 @@ serve(async (req) => {
     // consent or requesting any health-profile columns.
     const { data: identity, error: identityError } = await serviceClient
       .from("profiles")
-      .select("data_nascimento,plano,subscription_active")
+      .select("plano,subscription_active")
       .eq("user_id", authData.user.id)
       .maybeSingle();
     if (identityError) {
@@ -132,7 +118,14 @@ serve(async (req) => {
       });
     }
 
-    const age = calculateValidatedAge(identity?.data_nascimento);
+    const { data: verification, error: verificationError } = await readAgeVerification(serviceClient, authData.user.id);
+    if (verificationError) {
+      return new Response(JSON.stringify({ error: "Não foi possível confirmar a verificação de idade." }), {
+        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const verifiedBirthDate = approvedBirthDate(verification, authData.user.id);
+    const age = calculateValidatedAge(verifiedBirthDate);
     if (age === null || age < 18) {
       return new Response(JSON.stringify({ error: "Este recurso com dados de saúde ainda não está disponível para menores de 18 anos ou contas com idade não validada." }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },

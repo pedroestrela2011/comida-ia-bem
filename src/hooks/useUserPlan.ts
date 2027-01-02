@@ -71,28 +71,33 @@ let adminCache: boolean | null = null;
 export function useUserPlan() {
   const { plan, loading, subscribed, trialEndsAt, trialExpired } = useSubscription();
   const [isAdmin, setIsAdmin] = useState<boolean>(adminCache ?? false);
+  const [adminLoading, setAdminLoading] = useState<boolean>(adminCache === null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        if (!cancelled) {
-          adminCache = false;
-          setIsAdmin(false);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          if (!cancelled) {
+            adminCache = false;
+            setIsAdmin(false);
+          }
+          return;
         }
-        return;
-      }
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (!cancelled) {
-        const value = Boolean(data);
-        adminCache = value;
-        setIsAdmin(value);
+        const { data } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+        if (!cancelled) {
+          const value = Boolean(data);
+          adminCache = value;
+          setIsAdmin(value);
+        }
+      } finally {
+        if (!cancelled) setAdminLoading(false);
       }
     })();
     return () => { cancelled = true; };
@@ -113,7 +118,7 @@ export function useUserPlan() {
 
   return {
     plan,
-    loading,
+    loading: loading || adminLoading,
     isAdmin,
     isTrial,
     features,

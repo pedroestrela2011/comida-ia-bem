@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { approvedBirthDate, calculateValidatedAge, readAgeVerification } from "../_shared/age-verification.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,17 +12,6 @@ function json(body: Record<string, unknown>, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function getAge(birthDate: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
-  const date = new Date(`${birthDate}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== birthDate) return null;
-  const today = new Date();
-  let age = today.getUTCFullYear() - date.getUTCFullYear();
-  if (today.getUTCMonth() < date.getUTCMonth() ||
-      (today.getUTCMonth() === date.getUTCMonth() && today.getUTCDate() < date.getUTCDate())) age--;
-  return age;
 }
 
 async function sha256(value: string): Promise<string> {
@@ -50,14 +40,11 @@ serve(async (req) => {
     const user = authData.user;
     if (authError || !user) return json({ error: "Não autenticado" }, 401);
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("data_nascimento")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (profileError || !profile?.data_nascimento) return json({ error: "Não foi possível validar a idade da conta" }, 403);
+    const { data: verification, error: verificationError } = await readAgeVerification(supabase, user.id);
+    const verifiedBirthDate = approvedBirthDate(verification, user.id);
+    if (verificationError || !verifiedBirthDate) return json({ error: "Sua idade precisa ser confirmada por um administrador" }, 403);
 
-    const age = getAge(profile.data_nascimento);
+    const age = calculateValidatedAge(verifiedBirthDate);
     if (age === null || age < 12 || age >= 18) {
       return json({ error: "Esta solicitação está disponível apenas para contas de 12 a 17 anos" }, 403);
     }

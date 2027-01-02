@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { z } from "npm:zod@3.25.76";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,6 +13,22 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+
+const requestSchema = z.object({
+  action: z.string(),
+  email: z.string().optional(),
+  targetUserId: z.string().optional(),
+  decision: z.string().optional(),
+  verifiedBirthDate: z.string().optional(),
+  independentReviewConfirmed: z.boolean().optional(),
+}).passthrough();
+
+const reviewSchema = z.object({
+  targetUserId: z.string().uuid(),
+  decision: z.enum(["approve", "reject"]),
+  verifiedBirthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  independentReviewConfirmed: z.boolean(),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -43,8 +60,55 @@ serve(async (req) => {
     });
     if (!isAdminData) return json({ error: "Forbidden" }, 403);
 
-    const body = await req.json().catch(() => ({}));
-    const action = String(body.action ?? "");
+    const rawBody = await req.json().catch(() => ({}));
+    const parsedBody = requestSchema.safeParse(rawBody);
+    if (!parsedBody.success) return json({ error: "Dados da solicitação inválidos" }, 400);
+    const body = parsedBody.data;
+    const action = body.action;
+
+    if (action === "list_age_verifications") {
+      const { data: rows, error } = await supabase
+        .from("age_verifications")
+        .select("user_id,declared_birth_date,verified_birth_date,status,requested_at,reviewed_by,reviewed_at")
+        .order("requested_at", { ascending: false })
+        .limit(100);
+      if (error) return json({ error: "Não foi possível carregar as verificações de idade" }, 500);
+
+      const ids = (rows ?? []).map((row) => row.user_id);
+      const { data: profiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select("user_id,nome")
+        .in("user_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      if (profilesError) return json({ error: "Não foi possível carregar os perfis" }, 500);
+
+      const verifications = await Promise.all((rows ?? []).map(async (row) => {
+        const { data: authUser } = await supabase.auth.admin.getUserById(row.user_id);
+        return {
+          ...row,
+          nome: profiles?.find((profile) => profile.user_id === row.user_id)?.nome ?? null,
+          email: authUser?.user?.email ?? null,
+        };
+      }));
+      return json({ verifications });
+    }
+
+    if (action === "review_age_verification") {
+      const parsedReview = reviewSchema.safeParse(body);
+      if (!parsedReview.success) return json({ error: "Informe a conta, a decisão e a confirmação da revisão" }, 400);
+      const review = parsedReview.data;
+      if (review.decision === "approve" && !review.verifiedBirthDate) {
+        return json({ error: "Informe a data de nascimento confirmada" }, 400);
+      }
+      const { error } = await supabase.rpc("review_age_verification", {
+        p_target_user_id: review.targetUserId,
+        p_decision: review.decision,
+        p_verified_birth_date: review.decision === "approve" ? review.verifiedBirthDate : null,
+        p_admin_id: caller.id,
+        p_independent_review_confirmed: review.independentReviewConfirmed,
+      });
+      if (error) return json({ error: error.message }, 400);
+      return json({ ok: true });
+    }
 
     if (action === "list") {
       const { data: roles, error } = await supabase

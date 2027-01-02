@@ -106,6 +106,20 @@
       "when": 1798902245089,
       "tag": "0014_disable_unverifiable_pdf_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798903855969,
+      "tag": "0015_require_independent_age_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798904198367,
+      "tag": "0016_restrict_age_verification_grants",
+      "breakpoints": true
     }
   ]
 }

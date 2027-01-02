@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PLAN_CONFIG, PlanType } from "@/contexts/SubscriptionContext";
 import { calculateAge, canCreateAccount } from "@/lib/account-age";
+import { approvedBirthDate } from "@/lib/age-verification";
+import { AgeVerificationPending } from "@/components/AgeVerificationPending";
 
 const plans = PLANS.map((plan) => ({
   ...plan,
@@ -25,48 +27,56 @@ const EscolherPlano = () => {
   const [guardianLink, setGuardianLink] = useState<string | null>(null);
   const [guardianLoading, setGuardianLoading] = useState(false);
   const [pending, setPending] = useState<{ nome: string; email: string } | null>(null);
+  const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+  const [accountLoading, setAccountLoading] = useState(true);
 
   useEffect(() => {
     const loadAccount = async () => {
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      const user = authData.user;
-      if (authError || !user) {
-        navigate("/login", { replace: true });
-        return;
-      }
+      try {
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        const user = authData.user;
+        if (authError || !user) {
+          navigate("/login", { replace: true });
+          return;
+        }
 
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("nome, data_nascimento")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (error || !profile?.data_nascimento) {
-        toast({
-          title: "Não foi possível validar sua conta",
-          description: "Entre em contato com o suporte antes de contratar um plano.",
-          variant: "destructive",
+        const [{ data: profile, error }, { data: verification, error: verificationError }] = await Promise.all([
+          supabase.from("profiles").select("nome").eq("user_id", user.id).maybeSingle(),
+          supabase.from("age_verifications")
+            .select("status,verified_birth_date,reviewed_by,reviewed_at")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        ]);
+        if (error || verificationError) {
+          toast({ title: "Não foi possível validar sua conta", description: "Tente novamente ou fale com o suporte.", variant: "destructive" });
+          return;
+        }
+        setPending({
+          nome: profile?.nome || String(user.user_metadata?.nome || ""),
+          email: user.email || "",
         });
-        navigate("/dashboard", { replace: true });
-        return;
-      }
+        setVerificationStatus(verification?.status ?? "pending");
+        const birthDate = approvedBirthDate(verification as any, user.id);
+        if (!birthDate) {
+          setVerificationStatus("pending");
+          return;
+        }
 
-      const age = calculateAge(profile.data_nascimento);
-      if (!canCreateAccount(age)) {
-        toast({
-          title: "Não foi possível validar sua idade",
-          description: "Sua conta precisa ter uma data de nascimento válida e cumprir a idade mínima.",
-          variant: "destructive",
-        });
-        navigate("/dashboard", { replace: true });
-        return;
+        const age = calculateAge(birthDate);
+        if (!canCreateAccount(age)) {
+          toast({
+            title: "Não foi possível validar sua idade",
+            description: "A idade confirmada não cumpre a idade mínima da conta.",
+            variant: "destructive",
+          });
+          return;
+        }
+        setIsMinor(age < 18);
+      } finally {
+        setAccountLoading(false);
       }
-      setIsMinor(age < 18);
-      setPending({
-        nome: profile.nome || String(user.user_metadata?.nome || ""),
-        email: user.email || "",
-      });
     };
-    loadAccount();
+    void loadAccount();
   }, [navigate, toast]);
 
   const createAccount = async (planId: PlanType) => {
@@ -130,6 +140,14 @@ const EscolherPlano = () => {
 
   const handleSelect = (planId: PlanType) => createAccount(planId);
   const handleSkip = () => navigate("/dashboard", { replace: true });
+
+  if (accountLoading) {
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Verificando sua conta...</div>;
+  }
+
+  if (verificationStatus !== "approved") {
+    return <AgeVerificationPending status={verificationStatus} />;
+  }
 
   return (
     <div className="min-h-screen bg-background">

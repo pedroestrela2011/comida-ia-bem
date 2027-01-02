@@ -79,6 +79,45 @@ export type Database = {
         }
         Relationships: []
       }
+      age_verifications: {
+        Row: {
+          declared_birth_date: string | null
+          requested_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+          verified_birth_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          declared_birth_date?: string | null
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+          verified_birth_date?: string | null
+        }
+        Update: {
+          declared_birth_date?: string | null
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+          verified_birth_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "age_verifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       cardapios_salvos: {
         Row: {
           created_at: string
@@ -1009,6 +1048,16 @@ export type Database = {
       }
       register_daily_action: {
         Args: { p_action: string; p_metadata?: Json }
+        Returns: undefined
+      }
+      review_age_verification: {
+        Args: {
+          p_admin_id: string
+          p_decision: string
+          p_independent_review_confirmed: boolean
+          p_target_user_id: string
+          p_verified_birth_date: string
+        }
         Returns: undefined
       }
       revoke_guardian_health_data_consent: {

@@ -10,6 +10,7 @@ import { StepSaude, SaudeData } from "@/components/onboarding/StepSaude";
 import { calcIMC } from "@/lib/health";
 import { supabase } from "@/integrations/supabase/client";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/data/contact";
+import { AgeVerificationPending } from "@/components/AgeVerificationPending";
 
 const GUARDIAN_DECLARATION = "Sou responsável legal por este adolescente e autorizo o tratamento dos seus dados pessoais e de saúde pelo Coma Fácil, conforme explicado na Política de Privacidade.";
 
@@ -66,46 +67,85 @@ const OnboardingSaude = () => {
   });
   const [guardianCheckDone, setGuardianCheckDone] = useState(false);
   const [guardianAuthorized, setGuardianAuthorized] = useState(false);
+  const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+  const [verificationLoaded, setVerificationLoaded] = useState(false);
+  const [verifiedBirthDate, setVerifiedBirthDate] = useState<string | null>(null);
 
   useEffect(() => {
     const loadPending = async () => {
-      const raw = sessionStorage.getItem(PENDING_SIGNUP_KEY);
-      if (!raw) {
-        toast({ title: "Complete seu cadastro primeiro" });
-        navigate("/cadastro", { replace: true });
-        return;
-      }
       try {
-        const parsed = JSON.parse(raw) as PendingSignup;
-        setPending(parsed);
-        if (isUnder18OrBirthDateInvalid(parsed.data_nascimento)) {
-          const { data: authData } = await supabase.auth.getUser();
-          if (authData.user) {
-            const { data: consent } = await (supabase as any)
-              .from("health_data_consents")
-              .select("id")
-              .eq("user_id", authData.user.id)
-              .eq("authorization_type", "guardian")
-              .not("guardian_user_id", "is", null)
-              .is("revoked_at", null)
-              .limit(1)
-              .maybeSingle();
-            setGuardianAuthorized(!!consent);
-          }
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if (authError || !authData.user) {
+          navigate("/cadastro", { replace: true });
+          return;
         }
-      } catch {
-        sessionStorage.removeItem(PENDING_SIGNUP_KEY);
-        navigate("/cadastro", { replace: true });
+
+        const { data: verification, error: verificationError } = await supabase
+          .from("age_verifications")
+          .select("status,verified_birth_date,reviewed_by,reviewed_at")
+          .eq("user_id", authData.user.id)
+          .maybeSingle();
+        if (verificationError) {
+          toast({ title: "Não foi possível verificar sua conta", variant: "destructive" });
+          return;
+        }
+        const status = verification?.status ?? "pending";
+        setVerificationStatus(status);
+        const approved = status === "approved"
+          && verification?.verified_birth_date
+          && verification.reviewed_by
+          && verification.reviewed_by !== authData.user.id
+          && verification.reviewed_at;
+        if (!approved) {
+          setVerificationStatus("pending");
+          return;
+        }
+
+        const birthDate = verification.verified_birth_date!;
+        setVerifiedBirthDate(birthDate);
+        let parsed: PendingSignup | null = null;
+        const raw = sessionStorage.getItem(PENDING_SIGNUP_KEY);
+        if (raw) {
+          try { parsed = JSON.parse(raw) as PendingSignup; } catch { sessionStorage.removeItem(PENDING_SIGNUP_KEY); }
+        }
+        if (!parsed) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("nome,pais")
+            .eq("user_id", authData.user.id)
+            .maybeSingle();
+          parsed = {
+            nome: profile?.nome || String(authData.user.user_metadata?.nome || ""),
+            email: authData.user.email || "",
+            data_nascimento: birthDate,
+            pais: profile?.pais || "Brasil",
+          };
+        }
+        setPending({ ...parsed, data_nascimento: birthDate });
+
+        if (isUnder18OrBirthDateInvalid(birthDate)) {
+          const { data: consent } = await (supabase as any)
+            .from("health_data_consents")
+            .select("id")
+            .eq("user_id", authData.user.id)
+            .eq("authorization_type", "guardian")
+            .not("guardian_user_id", "is", null)
+            .is("revoked_at", null)
+            .limit(1)
+            .maybeSingle();
+          setGuardianAuthorized(!!consent);
+        }
       } finally {
         setGuardianCheckDone(true);
+        setVerificationLoaded(true);
       }
     };
-    loadPending();
+    void loadPending();
   }, [navigate, toast]);
 
   const requiresGuardian = useMemo(
-    () => isUnder18OrBirthDateInvalid(pending?.data_nascimento),
-    [pending?.data_nascimento],
+    () => isUnder18OrBirthDateInvalid(verifiedBirthDate || undefined),
+    [verifiedBirthDate],
   );
 
   const finish = async (dSaude: SaudeData) => {
@@ -154,6 +194,14 @@ const OnboardingSaude = () => {
   };
 
   const pct = step === 1 ? 33 : step === 2 ? 66 : 100;
+
+  if (!verificationLoaded) {
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Verificando sua conta...</div>;
+  }
+
+  if (verificationStatus !== "approved") {
+    return <AgeVerificationPending status={verificationStatus} />;
+  }
 
   if (!pending) {
     return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Carregando cadastro...</div>;
